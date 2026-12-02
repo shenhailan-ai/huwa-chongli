@@ -80,6 +80,7 @@ function normalizeJsonLd(value, guide) {
     if (guide) {
       value.headline = guide.title;
       value.description = guide.description;
+      if (guide.citation) value.citation = [...guide.citation];
     }
     value.image = [guide?.image ?? `${imageBase}huwa-restaurant-interior.jpg`];
     value.author = restaurantReference();

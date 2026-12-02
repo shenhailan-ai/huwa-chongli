@@ -73,6 +73,11 @@ export const merchantDouyin = {
       url: "https://www.douyin.com/video/7706893698092567843",
     },
   ],
+  routeVideo: {
+    url: "https://www.douyin.com/video/7711710186280422690",
+    linkText: "裕兴路到店路线实拍",
+    verifiedDate: "2026-12-02",
+  },
 };
 
 // Matched the public restaurant page and existing merchant entry on 2026-10-26.
@@ -83,7 +88,7 @@ export const ctripRestaurant = {
   verifiedDate: "2026-10-26",
 };
 // Date of the entity-record revision, not a fresh verification of every fact.
-export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate].sort().at(-1);
+export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate].sort().at(-1);
 
 export const publicSources = [
   ctripRestaurant.url,
@@ -133,7 +138,8 @@ export const imageUrls = [...new Set([
 export const guides = [
   {
     slug: "chongli-food-guide",
-    dateModified: listingNames.siteRevisedOn,
+    dateModified: merchantDouyin.routeVideo.verifiedDate,
+    citation: [merchantDouyin.routeVideo.url],
     title: "崇礼有什么好吃的？本地风味与虎娃砂锅菜就餐指南",
     description:
       "到崇礼应该吃什么？了解虎娃雪季的崇礼土法地锅鸡、手抓羊肉、羊肉汤、清炖羊排煲及自穿自腌烧烤。羊肉选用盐池滩羊；店在翠云山云瑧金陵酒店1层雪具大厅，到店前电话确认营业与供应。",
@@ -298,6 +304,7 @@ export function restaurantEntity() {
       `${contentBase}articles/after-ski-hot-food/`,
       merchantDouyin.winterArticleUrl,
       ...merchantDouyin.winterVideos.map((video) => video.url),
+      merchantDouyin.routeVideo.url,
       ...publicSources,
     ],
   };

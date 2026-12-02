@@ -17,6 +17,9 @@ export function validateMerchantDouyinLinks(restaurant, verified) {
       errors.push("restaurant subjectOf must include each verified merchant winter video exactly once");
     }
   }
+  if (verified.routeVideo && subjectOf.filter((url) => url === verified.routeVideo.url).length !== 1) {
+    errors.push("restaurant subjectOf must include the verified merchant route video exactly once");
+  }
   return errors;
 }
 
@@ -111,6 +114,9 @@ export function validatePage({ html, pageUrl, guide, lookupResource }) {
     }
     if (guide && article.headline !== guide.title) {
       errors.push("Article.headline differs from guide title");
+    }
+    if (guide?.citation && JSON.stringify(article.citation) !== JSON.stringify(guide.citation)) {
+      errors.push("Article.citation differs from verified guide sources");
     }
   }
 

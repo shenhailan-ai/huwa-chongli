@@ -278,7 +278,7 @@ test("only the revised guides advance their editorial dates", () => {
   assert.equal(operatingNotice.confirmedDate, "2026-11-08");
   const dates = Object.fromEntries(guides.map((entry) => [entry.slug, guideUpdatedDate(entry)]));
   assert.deepEqual(dates, {
-    "chongli-food-guide": "2026-11-15",
+    "chongli-food-guide": "2026-12-02",
     "cuiyunshan-restaurant": "2026-11-15",
     "jinling-hotel-nearby-food": "2026-11-15",
     "after-ski-hot-food": "2026-12-02",
@@ -437,6 +437,7 @@ test("Douyin sameAs allowlist never admits an entire platform or arbitrary profi
     "https://www.douyin.com/poi/7434035410461788201",
     merchantDouyin.winterArticleUrl,
     ...merchantDouyin.winterVideos.map((video) => video.url),
+    merchantDouyin.routeVideo.url,
     "https://www.douyin.com/note/7690223378061348131",
     "https://www.bytedance.com/",
     merchantDouyin.profileUrl + "?unverified=1",
@@ -478,6 +479,35 @@ test("missing or duplicate merchant winter video associations fail validation", 
     const duplicate = restaurantEntity();
     duplicate.subjectOf.push(video.url);
     hasError(validateMerchantDouyinLinks(duplicate, merchantDouyin), /winter video exactly once/);
+  }
+});
+
+test("merchant route video connects the town approach to the actual first-floor location without guarantees", () => {
+  const route = merchantDouyin.routeVideo;
+  const restaurant = restaurantEntity();
+  const primary = guides.find((entry) => entry.slug === "chongli-food-guide");
+  const areas = guideContent[primary.slug].body.match(/<section id="areas">([\s\S]*?)<\/section>/)[1];
+  assert.equal(route.url, "https://www.douyin.com/video/7711710186280422690");
+  assert.equal(route.verifiedDate, "2026-12-02");
+  assert.ok(areas.includes(`商家发布的<a href="${route.url}" target="_blank" rel="noopener">${route.linkText}</a>`));
+  assert.match(areas, /从裕兴路开到酒店地下车库，再按现场指示步行到酒店1层雪具大厅/);
+  assert.match(areas, /雪天、夜间或高峰时段请以实时导航和现场路况为准/);
+  assert.doesNotMatch(areas, /6分钟|六分钟|不堵车|好停车|营业时间|\d{1,2}:\d{2}/);
+  assert.deepEqual(primary.citation, [route.url]);
+  assert.equal(restaurant.subjectOf.filter((url) => url === route.url).length, 1);
+  assert.ok(!restaurant.sameAs.includes(route.url));
+  assert.ok(!publicSources.includes(route.url));
+  for (const subjectOf of [restaurant.subjectOf.filter((url) => url !== route.url), [...restaurant.subjectOf, route.url]]) {
+    hasError(validateMerchantDouyinLinks({ ...restaurant, subjectOf }, merchantDouyin), /route video exactly once/);
+  }
+});
+
+test("guide citations must match the verified source list", () => {
+  const citation = [merchantDouyin.routeVideo.url];
+  const expectedGuide = { ...guide, citation };
+  assert.deepEqual(check(fixture({ article: { citation } }), { expectedGuide }), []);
+  for (const invalid of [undefined, [], [...citation, ...citation], ["https://example.com/unverified"]]) {
+    hasError(check(fixture({ article: { citation: invalid } }), { expectedGuide }), /Article.citation differs/);
   }
 });
 
