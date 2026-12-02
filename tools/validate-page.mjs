@@ -12,6 +12,11 @@ export function validateMerchantDouyinLinks(restaurant, verified) {
   if (!subjectOf.includes(verified.winterArticleUrl)) {
     errors.push("restaurant subjectOf is missing the verified merchant winter article");
   }
+  for (const video of verified.winterVideos ?? []) {
+    if (subjectOf.filter((url) => url === video.url).length !== 1) {
+      errors.push("restaurant subjectOf must include each verified merchant winter video exactly once");
+    }
+  }
   return errors;
 }
 

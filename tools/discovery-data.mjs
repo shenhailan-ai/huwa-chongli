@@ -61,6 +61,18 @@ export const aliases = [
 export const merchantDouyin = {
   profileUrl: "https://www.douyin.com/user/MS4wLjABAAAA4_455VGkT1nD2g_WdB8foSsn92cZc62PLS5a9WXPcCZkR1IcRU1mED7aO6TleIGG",
   winterArticleUrl: "https://www.douyin.com/article/7694339758411091238",
+  // Rechecked in the same merchant's public Ego UI on this date; not upload dates.
+  winterVideosVerifiedDate: "2026-12-02",
+  winterVideos: [
+    {
+      title: "崇礼土法地锅鸡，就吃这一锅热乎的",
+      url: "https://www.douyin.com/video/7706891479297363251",
+    },
+    {
+      title: "盐池滩羊，手抓还是清炖？",
+      url: "https://www.douyin.com/video/7706893698092567843",
+    },
+  ],
 };
 
 // Matched the public restaurant page and existing merchant entry on 2026-10-26.
@@ -71,7 +83,7 @@ export const ctripRestaurant = {
   verifiedDate: "2026-10-26",
 };
 // Date of the entity-record revision, not a fresh verification of every fact.
-export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision].sort().at(-1);
+export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate].sort().at(-1);
 
 export const publicSources = [
   ctripRestaurant.url,
@@ -159,7 +171,7 @@ export const guides = [
   },
   {
     slug: "after-ski-hot-food",
-    dateModified: winterPhotoRevision,
+    dateModified: merchantDouyin.winterVideosVerifiedDate,
     title: "崇礼雪季餐厅怎么选？虎娃地锅鸡、牛羊肉与烧烤指南",
     description:
       "崇礼雪季吃什么、滑雪后去哪聚餐？虎娃主推崇礼土法地锅鸡、盐池滩羊手抓羊肉、羊肉汤、清炖羊排煲，并保留烧烤与砂锅土菜。附酒店一层位置、电话和导航；营业及当日供应请提前确认。",
@@ -285,6 +297,7 @@ export function restaurantEntity() {
       `${contentBase}articles/chongli-food-guide/`,
       `${contentBase}articles/after-ski-hot-food/`,
       merchantDouyin.winterArticleUrl,
+      ...merchantDouyin.winterVideos.map((video) => video.url),
       ...publicSources,
     ],
   };

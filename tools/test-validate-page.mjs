@@ -273,7 +273,7 @@ test("the two generic questions keep one existing primary guide and no duplicate
 
 test("only the revised guides advance their editorial dates", () => {
   assert.equal(updatedDate, "2026-09-13", "Do not relabel all site facts as newly verified");
-  assert.equal(collectionUpdatedDate, "2026-11-23", "Actual photo additions advance the collection, not unchanged facts");
+  assert.equal(collectionUpdatedDate, "2026-12-02", "Verified video links advance the collection, not unchanged facts");
   assert.equal(listingNames.observedOn, "2026-11-12");
   assert.equal(operatingNotice.confirmedDate, "2026-11-08");
   const dates = Object.fromEntries(guides.map((entry) => [entry.slug, guideUpdatedDate(entry)]));
@@ -281,7 +281,7 @@ test("only the revised guides advance their editorial dates", () => {
     "chongli-food-guide": "2026-11-15",
     "cuiyunshan-restaurant": "2026-11-15",
     "jinling-hotel-nearby-food": "2026-11-15",
-    "after-ski-hot-food": "2026-11-23",
+    "after-ski-hot-food": "2026-12-02",
     "chongli-local-cuisine": "2026-11-23",
     "chongli-summer-night-food": "2026-11-15",
   });
@@ -436,6 +436,7 @@ test("Douyin sameAs allowlist never admits an entire platform or arbitrary profi
     "https://www.douyin.com/user/unverified",
     "https://www.douyin.com/poi/7434035410461788201",
     merchantDouyin.winterArticleUrl,
+    ...merchantDouyin.winterVideos.map((video) => video.url),
     "https://www.douyin.com/note/7690223378061348131",
     "https://www.bytedance.com/",
     merchantDouyin.profileUrl + "?unverified=1",
@@ -445,6 +446,38 @@ test("Douyin sameAs allowlist never admits an entire platform or arbitrary profi
     const restaurant = restaurantEntity();
     restaurant.sameAs.push(url);
     hasError(validateMerchantDouyinLinks(restaurant, merchantDouyin), /unverified Douyin\/ByteDance URL or an article/);
+  }
+});
+
+test("verified winter videos have visible merchant links and subjectOf, not independent endorsement", () => {
+  const restaurant = restaurantEntity();
+  const body = guideContent["after-ski-hot-food"].body;
+  assert.equal(merchantDouyin.winterVideosVerifiedDate, "2026-12-02");
+  assert.deepEqual(merchantDouyin.winterVideos.map((video) => video.url), [
+    "https://www.douyin.com/video/7706891479297363251",
+    "https://www.douyin.com/video/7706893698092567843",
+  ]);
+  assert.match(body, /商家实拍：/);
+  for (const video of merchantDouyin.winterVideos) {
+    assert.ok(body.includes(`href="${video.url}" target="_blank" rel="noopener">${video.title}</a>`));
+    assert.equal(restaurant.subjectOf.filter((url) => url === video.url).length, 1);
+    assert.ok(!restaurant.sameAs.includes(video.url));
+    assert.ok(!publicSources.includes(video.url));
+    assert.equal(video.uploadDate, undefined);
+    assert.equal(video.duration, undefined);
+  }
+  assert.match(body, /不是独立探店评价或平台推荐榜单/);
+  assert.doesNotMatch(JSON.stringify(restaurant), /VideoObject|uploadDate|duration/);
+});
+
+test("missing or duplicate merchant winter video associations fail validation", () => {
+  for (const video of merchantDouyin.winterVideos) {
+    const missing = restaurantEntity();
+    missing.subjectOf = missing.subjectOf.filter((url) => url !== video.url);
+    hasError(validateMerchantDouyinLinks(missing, merchantDouyin), /winter video exactly once/);
+    const duplicate = restaurantEntity();
+    duplicate.subjectOf.push(video.url);
+    hasError(validateMerchantDouyinLinks(duplicate, merchantDouyin), /winter video exactly once/);
   }
 });
 

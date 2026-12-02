@@ -147,6 +147,7 @@ export const guideContent = {
   </ul>
   <p>现炒现做的砂锅菜与崇礼土菜保留。传统推荐包括萝卜粉丝丸子、崇礼土豆炖牛肉、凉拌莜面。开售安排、具体菜品和价格以门店当日菜单及答复为准；本页室内资料照片不是这些新品的照片。</p>
   <p><a href="${merchantDouyin.winterArticleUrl}" target="_blank" rel="noopener">抖音商家雪季说明</a>：由虎娃商家账号发布，介绍本店雪季主推与位置，不是独立探店评价或平台推荐榜单。</p>
+  <p>商家实拍：${merchantDouyin.winterVideos.map((video) => `<a href="${video.url}" target="_blank" rel="noopener">${video.title}</a>`).join(" · ")}。</p>
 </section>
 <section id="ski-dinner-area">
   <h2>先看今天在哪个雪场，再决定晚饭去哪儿</h2>
