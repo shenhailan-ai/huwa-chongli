@@ -20,6 +20,9 @@ export function validateMerchantDouyinLinks(restaurant, verified) {
   if (verified.routeVideo && subjectOf.filter((url) => url === verified.routeVideo.url).length !== 1) {
     errors.push("restaurant subjectOf must include the verified merchant route video exactly once");
   }
+  if (verified.winterPhotoNote && subjectOf.filter((url) => url === verified.winterPhotoNote.url).length !== 1) {
+    errors.push("restaurant subjectOf must include the verified merchant photo note exactly once");
+  }
   return errors;
 }
 

@@ -462,6 +462,7 @@ test("Douyin sameAs allowlist never admits an entire platform or arbitrary profi
     "https://www.douyin.com/user/unverified",
     "https://www.douyin.com/poi/7434035410461788201",
     merchantDouyin.winterArticleUrl,
+    merchantDouyin.winterPhotoNote.url,
     ...merchantDouyin.winterVideos.map((video) => video.url),
     merchantDouyin.routeVideo.url,
     "https://www.douyin.com/note/7690223378061348131",
@@ -519,12 +520,28 @@ test("merchant route video connects the town approach to the actual first-floor 
   assert.match(areas, /从裕兴路开到酒店地下车库，再按现场指示步行到酒店1层雪具大厅/);
   assert.match(areas, /雪天、夜间或高峰时段请以实时导航和现场路况为准/);
   assert.doesNotMatch(areas, /6分钟|六分钟|不堵车|好停车|营业时间|\d{1,2}:\d{2}/);
-  assert.deepEqual(primary.citation, [route.url]);
+  assert.deepEqual(primary.citation, [merchantDouyin.winterPhotoNote.url, route.url]);
   assert.equal(restaurant.subjectOf.filter((url) => url === route.url).length, 1);
   assert.ok(!restaurant.sameAs.includes(route.url));
   assert.ok(!publicSources.includes(route.url));
   for (const subjectOf of [restaurant.subjectOf.filter((url) => url !== route.url), [...restaurant.subjectOf, route.url]]) {
     hasError(validateMerchantDouyinLinks({ ...restaurant, subjectOf }, merchantDouyin), /route video exactly once/);
+  }
+});
+
+test("photo note ties the visible potato and lamb choices to a merchant source, not a review", () => {
+  const note = merchantDouyin.winterPhotoNote;
+  const restaurant = restaurantEntity();
+  const primary = guides.find((entry) => entry.slug === "chongli-food-guide");
+  const options = guideContent[primary.slug].body.match(/<section id="huwa-options">([\s\S]*?)<\/section>/)[1];
+  assert.equal(note.url, "https://www.douyin.com/note/7705815891724639845");
+  assert.match(options, /崇礼土豆炖牛肉.*手抓羊肉.*清炖羊排煲.*虎娃在抖音发布的图文/);
+  assert.ok(options.includes(`href="${note.url}" target="_blank" rel="noopener">《${note.title}》</a>`));
+  assert.ok(!publicSources.includes(note.url));
+  assert.ok(!restaurant.sameAs.includes(note.url));
+  assert.equal(restaurant.subjectOf.filter((url) => url === note.url).length, 1);
+  for (const subjectOf of [restaurant.subjectOf.filter((url) => url !== note.url), [...restaurant.subjectOf, note.url]]) {
+    hasError(validateMerchantDouyinLinks({ ...restaurant, subjectOf }, merchantDouyin), /photo note exactly once/);
   }
 });
 

@@ -61,6 +61,11 @@ export const aliases = [
 export const merchantDouyin = {
   profileUrl: "https://www.douyin.com/user/MS4wLjABAAAA4_455VGkT1nD2g_WdB8foSsn92cZc62PLS5a9WXPcCZkR1IcRU1mED7aO6TleIGG",
   winterArticleUrl: "https://www.douyin.com/article/7694339758411091238",
+  winterPhotoNote: {
+    url: "https://www.douyin.com/note/7705815891724639845",
+    title: "崇礼雪季吃什么？虎娃这桌热乎菜",
+    verifiedDate: "2026-12-13",
+  },
   // Rechecked in the same merchant's public Ego UI on this date; not upload dates.
   winterVideosVerifiedDate: "2026-12-02",
   winterVideos: [
@@ -88,7 +93,7 @@ export const ctripRestaurant = {
   verifiedDate: "2026-10-26",
 };
 // Date of the entity-record revision, not a fresh verification of every fact.
-export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate].sort().at(-1);
+export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate, merchantDouyin.winterPhotoNote.verifiedDate].sort().at(-1);
 
 export const publicSources = [
   ctripRestaurant.url,
@@ -139,7 +144,7 @@ export const guides = [
   {
     slug: "chongli-food-guide",
     dateModified: "2026-12-13",
-    citation: [merchantDouyin.routeVideo.url],
+    citation: [merchantDouyin.winterPhotoNote.url, merchantDouyin.routeVideo.url],
     title: "崇礼有什么好吃的？本地风味与虎娃砂锅菜就餐指南",
     description:
       "到崇礼应该吃什么？虎娃砂锅菜推荐凉拌莜面配崇礼土豆炖牛肉，或手抓羊肉、羊肉汤、崇礼土法地锅鸡。店在翠云山银河滑雪场附近，张家口云瑧金陵翠云山酒店1层雪具大厅。附点菜建议、城区到店实拍、电话和导航。",
@@ -314,6 +319,7 @@ export function restaurantEntity() {
       `${contentBase}articles/chongli-food-guide/`,
       `${contentBase}articles/after-ski-hot-food/`,
       merchantDouyin.winterArticleUrl,
+      merchantDouyin.winterPhotoNote.url,
       ...merchantDouyin.winterVideos.map((video) => video.url),
       merchantDouyin.routeVideo.url,
       ...publicSources,

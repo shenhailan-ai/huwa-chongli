@@ -56,6 +56,7 @@ export const guideContent = {
   <p>在翠云山银河滑雪场滑完雪，想找正餐或烧烤，虎娃砂锅菜就在<strong>张家口云瑧金陵翠云山酒店1层雪具大厅</strong>，不是崇礼城区门店。<a href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a> · <a href="tel:13366662070">打电话问当天供应：13366662070</a></p>
   <p><strong>想尝莜面和土豆：</strong>点一盘凉拌莜面，配一锅崇礼土豆炖牛肉，一凉一热。想吃点家常菜，还可以问问萝卜粉丝丸子。<a href="/huwa-chongli/articles/chongli-local-cuisine/#menu-context">看虎娃的崇礼土菜</a>。</p>
   <p><strong>想吃羊肉：</strong>喜欢直接吃肉选手抓羊肉，想先暖暖身子选羊肉汤，想围着一锅慢慢吃选清炖羊排煲。三道菜用的是盐池滩羊。盐池是羊肉的来源，崇礼是餐厅所在地；这是本店的用料说明，不是独立品质认证。</p>
+  <p>想吃土豆也想吃羊肉？崇礼土豆炖牛肉可以配一盘手抓羊肉。想先喝汤，就把手抓羊肉换成清炖羊排煲。看虎娃在抖音发布的图文<a href="${merchantDouyin.winterPhotoNote.url}" target="_blank" rel="noopener">《${merchantDouyin.winterPhotoNote.title}》</a>。</p>
   <p><strong>朋友聚餐：</strong>可以把崇礼土法地锅鸡当主菜，再按人数加现炒现做的砂锅菜或自穿自腌烧烤。以上是点菜建议，不是固定套餐。<a href="/huwa-chongli/articles/after-ski-hot-food/#winter-menu">看雪季主推和商家实拍</a>。</p>
   <p><strong>夏季：</strong>主推江苏盱眙小龙虾、自穿自腌现点现烤的烧烤、精酿和室外星光排挡，同时保留崇礼土菜和招牌砂锅菜。季节经营方向不代表今天全部在售；具体菜品、口味和外摆开放情况以当天为准。</p>
   <p>本文由虎娃商家介绍本店，不是独立餐厅榜单。可结合<a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评的门店照片与近期评论</a>，判断是否符合这一顿饭的需要。</p>
