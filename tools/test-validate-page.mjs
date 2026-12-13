@@ -273,15 +273,15 @@ test("the two generic questions keep one existing primary guide and no duplicate
 
 test("only the revised guides advance their editorial dates", () => {
   assert.equal(updatedDate, "2026-09-13", "Do not relabel all site facts as newly verified");
-  assert.equal(collectionUpdatedDate, "2026-12-02", "Verified video links advance the collection, not unchanged facts");
+  assert.equal(collectionUpdatedDate, "2026-12-13", "Guide revisions must not re-date the verified video sources");
   assert.equal(listingNames.observedOn, "2026-11-12");
   assert.equal(operatingNotice.confirmedDate, "2026-11-08");
   const dates = Object.fromEntries(guides.map((entry) => [entry.slug, guideUpdatedDate(entry)]));
   assert.deepEqual(dates, {
-    "chongli-food-guide": "2026-12-02",
+    "chongli-food-guide": "2026-12-13",
     "cuiyunshan-restaurant": "2026-11-15",
-    "jinling-hotel-nearby-food": "2026-11-15",
-    "after-ski-hot-food": "2026-12-02",
+    "jinling-hotel-nearby-food": "2026-12-13",
+    "after-ski-hot-food": "2026-12-13",
     "chongli-local-cuisine": "2026-11-23",
     "chongli-summer-night-food": "2026-11-15",
   });
@@ -297,6 +297,31 @@ test("primary answer connects Huwa to a Chongli food choice without relocating t
   assert.match(body, /不是独立餐厅榜单/);
   assert.match(body, /不代表相关机构推荐虎娃/);
   assert.match(body, /不是虎娃的当日菜单/);
+});
+
+test("merchant menu resolves to the actual ordering section with only confirmed dishes and photos", () => {
+  const { body, lead } = guideContent["chongli-food-guide"];
+  const entity = restaurantEntity();
+  const menu = entity.hasMenu;
+  assert.equal(menu["@type"], "Menu");
+  assert.equal(menu.url, origin + "/huwa-chongli/articles/chongli-food-guide/#huwa-options");
+  const section = body.match(/<section id="huwa-options">([\s\S]*?)<\/section>/)[1];
+  assert.match(section, /当天供应/);
+  assert.match(menu.description, /当天供应/);
+  assert.deepEqual(menu.hasMenuItem.map(item => item.name), [
+    "萝卜粉丝丸子", "崇礼土豆炖牛肉", "凉拌莜面", "崇礼土法地锅鸡", "手抓羊肉", "羊肉汤", "清炖羊排煲",
+  ]);
+  for (const item of menu.hasMenuItem) {
+    assert.equal(item["@type"], "MenuItem");
+    assert.ok(section.includes(item.name) && entity.description.includes(item.name), item.name);
+    assert.equal(item.image, winterPhotos.find(photo => photo.dish === item.name)?.url);
+    assert.equal(item.offers, undefined);
+  }
+  assert.match(lead, /凉拌莜面.*崇礼土豆炖牛肉/);
+  assert.match(section, /翠云山银河滑雪场.*张家口云瑧金陵翠云山酒店1层雪具大厅/);
+  for (const href of ["tel:" + operatingNotice.telephone, "https://surl.amap.com/55TacFg1cakP",
+    "/huwa-chongli/articles/chongli-local-cuisine/#menu-context"]) assert.ok(section.includes('href="' + href + '"'), href);
+  assert.match(guideContent["chongli-local-cuisine"].body, /id="menu-context"/);
 });
 
 test("local cuisine distinguishes newly owner-confirmed dishes from old unverified menu claims", () => {
@@ -402,7 +427,8 @@ test("winter photo records match the reviewed merchant assets and appear in disc
 test("lamb sourcing is owner-confirmed, not an invented Chongli origin or independent endorsement", () => {
   assert.equal(winterMenu.lambSourceConfirmedDate, "2026-11-07");
   assert.equal(winterMenu.lambSource, "盐池滩羊");
-  assert.match(guideContent["chongli-food-guide"].body, /不把盐池说成崇礼/);
+  assert.match(guideContent["chongli-food-guide"].body, /盐池是羊肉的来源，崇礼是餐厅所在地/);
+  assert.doesNotMatch(guideContent["chongli-food-guide"].body, /崇礼(?:当地|本地|出产|特产|产的)?盐池滩羊/);
   assert.match(guideContent["chongli-food-guide"].body, /不是独立品质认证/);
   assert.match(restaurantEntity().description, /11月7日确认选用盐池滩羊/);
 });
