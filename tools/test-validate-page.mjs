@@ -273,8 +273,11 @@ test("the two generic questions keep one existing primary guide and no duplicate
 
 test("only the revised guides advance their editorial dates", () => {
   assert.equal(updatedDate, "2026-09-13", "Do not relabel all site facts as newly verified");
-  assert.equal(collectionUpdatedDate, "2026-12-13", "Guide revisions must not re-date the verified video sources");
+  assert.equal(collectionUpdatedDate, "2026-12-18", "Review count update advances the collection, not individual guides");
   assert.equal(listingNames.observedOn, "2026-11-12");
+  const total = reputationDataset().variableMeasured.find((item) => item.name === "大众点评累计评价数量");
+  assert.equal(total?.value, "3,000+条");
+  assert.match(total.description, /2026年12月18日.*门店经营者/);
   assert.equal(operatingNotice.confirmedDate, "2026-11-08");
   const dates = Object.fromEntries(guides.map((entry) => [entry.slug, guideUpdatedDate(entry)]));
   assert.deepEqual(dates, {

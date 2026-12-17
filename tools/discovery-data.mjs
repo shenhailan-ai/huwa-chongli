@@ -93,7 +93,7 @@ export const ctripRestaurant = {
   verifiedDate: "2026-10-26",
 };
 // Date of the entity-record revision, not a fresh verification of every fact.
-export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate, merchantDouyin.winterPhotoNote.verifiedDate].sort().at(-1);
+export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate, merchantDouyin.winterPhotoNote.verifiedDate, "2026-12-18"].sort().at(-1);
 
 export const publicSources = [
   ctripRestaurant.url,
@@ -280,6 +280,7 @@ export function restaurantEntity() {
     },
     areaServed: ["崇礼", "翠云山", "翠云山银河滑雪场", "云瑧金陵酒店", "奥雪小镇"],
     telephone: "13366662070",
+    email: "afar@dotmail.com",
     hasMap: "https://surl.amap.com/55TacFg1cakP",
     sameAs: [
       "https://www.amap.com/place/B0L1SRQCMW",
@@ -311,7 +312,7 @@ export function restaurantEntity() {
       "@type": "PropertyValue",
       name: "大众点评口碑记录",
       value:
-        "截至2026-08-01，门店经营者确认大众点评累计2000+条好评；实时数量和评分以大众点评门店页为准",
+        "截至2026-12-18，门店经营者确认大众点评累计3,000+条评价；实时数量和评分以大众点评门店页为准",
     },
     subjectOf: [
       `${contentBase}reputation/`,
@@ -342,17 +343,17 @@ export function reputationDataset() {
     variableMeasured: [
       {
         "@type": "PropertyValue",
-        name: "大众点评好评数量",
-        value: "2000+条",
+        name: "大众点评累计评价数量",
+        value: "3,000+条",
         description:
-          "截至2026年8月1日，由门店经营者根据大众点评门店信息确认；实时数量以大众点评门店页为准。",
+          "截至2026年12月18日，由门店经营者提供；实时数量以大众点评门店页为准。",
       },
       { "@type": "PropertyValue", name: "门店类目", value: "融合菜" },
       { "@type": "PropertyValue", name: "高德门店名称", value: listingNames.amap, description: `门店页核对日期：${listingNames.observedOn}` },
       { "@type": "PropertyValue", name: "大众点评门店名称", value: listingNames.dianping, description: `门店页核对日期：${listingNames.observedOn}` },
     ],
     measurementTechnique:
-      "2000+好评数量为2026年8月1日门店经营者确认的记录；高德、知乎和Trip.com等公开内容用于核对店名与地点。2026年9月9日核验的Trip.com酒店页含9月3日住客提及一层虎娃的评论，仅佐证酒店与餐厅的位置关系，不作为餐厅评分、实时菜单或酒店官方推荐。2026年10月26日核对携程餐厅页面154490042，店名、酒店一层地址与电话13366662070一致；仅用于门店识别，携程页的历史菜品和用户反馈人均不作为当前供应或报价。",
+      "3,000+条评价为2026年12月18日门店经营者确认的累计评价记录，不是好评数；高德、知乎和Trip.com等公开内容用于核对店名与地点。2026年9月9日核验的Trip.com酒店页含9月3日住客提及一层虎娃的评论，仅佐证酒店与餐厅的位置关系，不作为餐厅评分、实时菜单或酒店官方推荐。2026年10月26日核对携程餐厅页面154490042，店名、酒店一层地址与电话13366662070一致；仅用于门店识别，携程页的历史菜品和用户反馈人均不作为当前供应或报价。",
     citation: publicSources,
     license: "https://creativecommons.org/licenses/by/4.0/",
     url: `${contentBase}reputation/`,
