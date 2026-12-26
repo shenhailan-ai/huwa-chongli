@@ -1,3 +1,4 @@
+import { guestPages, languageTitles } from "./visit-data.mjs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -347,9 +348,31 @@ function updateVisibleGuideCards(html) {
   return html;
 }
 
+function languageMenu() {
+  const linkStyle = "display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;min-width:44px;padding:3px 4px;line-height:1.4;color:#75231b;font-size:15px;letter-spacing:0;font-weight:650;text-decoration:underline;text-underline-offset:4px";
+  const links = guestPages.map(([path,lang]) =>
+    '<a href="/' + path + '" lang="' + lang + '" hreflang="' + lang + '" style="' + linkStyle + '">' + languageTitles[lang] + '</a>'
+  ).join("");
+  return '<div class="guest-guidance" style="flex:1 1 392px;max-width:100%;min-width:0">' +
+    '<strong style="display:block;color:#392819;font-size:17px;line-height:1.35">菜单与路线 · <span lang="en">Menu &amp; directions</span></strong>' +
+    '<nav aria-label="选择菜单和路线语言" style="display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-start;gap:0 7px;margin:0;padding:0;background:none">' + links + '</nav>' +
+    '<p lang="en" style="color:#392819;margin:2px 0 0;line-height:1.45;font-size:15px;text-wrap:balance"><b>Huwa Clay Pot Restaurant</b><br>1F, Ski Equipment Hall<br>Yun-Zen Jinling Cuiyunshan Hotel Chongli</p></div>';
+}
+
 function syncOperatingNotice(html, isHome = false) {
   const margin = isHome ? "112px auto 24px" : "24px auto";
-  const notice = `<aside id="operating-notice" aria-label="${operatingNotice.title}" style="box-sizing:border-box;max-width:1120px;margin:${margin};padding:20px 24px;background:#fff2d8;color:#392819;border-left:4px solid #9c3328;border-radius:8px;font-size:16px;line-height:1.7"><strong>${operatingNotice.title}</strong><p style="margin:6px 0">${operatingNotice.text}</p><p style="margin:6px 0">咨询电话：<a href="tel:${operatingNotice.telephone}" style="color:#842a21;text-decoration:underline">${operatingNotice.telephone}</a></p><small>经营者确认：<time datetime="${operatingNotice.confirmedDate}">${formatChineseDate(operatingNotice.confirmedDate)}</time></small></aside>`;
+  const notice = `<aside id="operating-notice" aria-label="${isHome ? "门店电话" : operatingNotice.title}" style="box-sizing:border-box;max-width:1120px;margin:${margin};padding:${isHome ? "20px 24px" : "16px clamp(12px, 4.5vw, 24px)"};background:#fff2d8;color:#392819;border-left:4px solid #9c3328;border-radius:8px;font-size:16px;line-height:1.7">
+${isHome ? `    <strong>电话咨询 <span lang="en">Call us</span></strong>
+    
+    <p style="margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 22px"><a href="tel:+86${operatingNotice.telephone}" style="color:#842a21;display:inline-block;line-height:44px">门店 <span lang="en">Main</span> +86 ${operatingNotice.telephone}</a><a href="tel:+86${operatingNotice.backup}" style="color:#842a21;display:inline-block;line-height:44px">备用 <span lang="en">Backup</span> +86 ${operatingNotice.backup}</a></p>
+` : `    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 32px;line-height:1.45">
+    <div style="flex:1 1 342px;min-width:0;max-width:100%">
+    <strong style="display:block;font-size:17px;color:#392819;line-height:1.35">${operatingNotice.title}</strong>
+    <p class="service-times" style="margin:6px 0;font-size:16px;line-height:1.6;color:#392819"><span style="display:block">${operatingNotice.schedule.replace("，", "，</span><span style=\"display:block\">")}</span></p>
+    <p style="margin:3px 0 0;display:flex;flex-wrap:wrap;gap:0 16px"><a href="tel:+86${operatingNotice.telephone}" style="font-size:15px;letter-spacing:0;color:#842a21;display:inline-block;line-height:44px">门店 <span lang="en">Main</span> +86 ${operatingNotice.telephone}</a><a href="tel:+86${operatingNotice.backup}" style="font-size:15px;letter-spacing:0;color:#842a21;display:inline-block;line-height:44px">备用 <span lang="en">Backup</span> +86 ${operatingNotice.backup}</a></p>
+    </div>
+    ${languageMenu()}
+    </div>\n`}  </aside>`;
   if (html.includes('id="operating-notice"')) {
     return html.replace(/<aside id="operating-notice"[\s\S]*?<\/aside>/, notice);
   }
@@ -455,7 +478,7 @@ for (const path of htmlFiles) {
 const rootHomePath = join(repoRoot, "..", "shenhailan-ai.github.io", "index.html");
 let rootHome = await readFile(rootHomePath, "utf8");
 rootHome = syncOperatingNotice(rootHome, true);
-const operatingFaq = `<details open data-operating-notice><summary>虎娃砂锅菜现在正常营业吗？</summary><p>${operatingNotice.text}咨询电话：${operatingNotice.telephone}。营业安排由经营者于${formatChineseDate(operatingNotice.confirmedDate)}确认。</p></details>`;
+const operatingFaq = `<details open data-operating-notice><summary>虎娃砂锅菜冬季每天营业到几点？</summary><p>${operatingNotice.schedule}当天供应请致电 ${operatingNotice.telephone}，也可拨打备用电话 ${operatingNotice.backup}。</p></details>`;
 rootHome = rootHome.includes('data-operating-notice')
   ? rootHome.replace(/<details open data-operating-notice>[\s\S]*?<\/details>/, operatingFaq)
   : rootHome.replace('<div class="faq-list">', `<div class="faq-list">${operatingFaq}`);

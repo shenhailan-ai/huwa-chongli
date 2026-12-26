@@ -273,7 +273,7 @@ test("the two generic questions keep one existing primary guide and no duplicate
 
 test("only the revised guides advance their editorial dates", () => {
   assert.equal(updatedDate, "2026-09-13", "Do not relabel all site facts as newly verified");
-  assert.equal(collectionUpdatedDate, "2026-12-18", "Review count update advances the collection, not individual guides");
+  assert.equal(collectionUpdatedDate, "2026-12-26", "Winter hours revision applies to the collection, while articles keep their revision dates");
   assert.equal(listingNames.observedOn, "2026-11-12");
   const total = reputationDataset().variableMeasured.find((item) => item.name === "大众点评累计评价数量");
   assert.equal(total?.value, "3,000+条");
@@ -322,7 +322,7 @@ test("merchant menu resolves to the actual ordering section with only confirmed 
   }
   assert.match(lead, /凉拌莜面.*崇礼土豆炖牛肉/);
   assert.match(section, /翠云山银河滑雪场.*张家口云瑧金陵翠云山酒店1层雪具大厅/);
-  for (const href of ["tel:" + operatingNotice.telephone, "https://surl.amap.com/55TacFg1cakP",
+  for (const href of ["tel:+86" + operatingNotice.telephone, "https://surl.amap.com/55TacFg1cakP",
     "/huwa-chongli/articles/chongli-local-cuisine/#menu-context"]) assert.ok(section.includes('href="' + href + '"'), href);
   assert.match(guideContent["chongli-local-cuisine"].body, /id="menu-context"/);
 });
@@ -444,7 +444,13 @@ test("owner-confirmed reopening keeps the actual date separate from confirmation
   assert.ok(restaurantEntity().description.startsWith(operatingNotice.text));
   const entity = restaurantEntity();
   assert.equal(entity.openingHours, undefined);
-  assert.equal(entity.openingHoursSpecification, undefined);
+  assert.equal(operatingNotice.scheduleReview, "2026-12-26");
+  assert.equal(entity.telephone, "+8615030388685");
+  assert.equal(operatingNotice.backup, "13366662070");
+  assert.deepEqual(entity.openingHoursSpecification, [
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], opens: "11:00", closes: "22:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Friday", "Saturday"], opens: "11:00", closes: "00:00" },
+  ]);
 });
 
 test("verified Douyin profile and merchant winter article have distinct entity roles", () => {

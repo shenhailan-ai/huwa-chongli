@@ -11,6 +11,8 @@ import {
   homeImages,
   homeShareImage,
   listingNames,
+  operatingNotice,
+  guestProfiles,
   merchantDouyin,
   publishedDate,
   restaurantEntity,
@@ -22,7 +24,28 @@ import {
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const rootSite = resolve(repoRoot, "../shenhailan-ai.github.io");
+import { guestPages } from "./visit-data.mjs";
+import { checkVisit, reviewedVisitDish } from "./validate-visit.mjs";
 const errors = [];
+const publicHome = "https://huwachongli.com/";
+checkVisit(rootSite, publicHome, errors);
+const mobileFiles = {
+  "huwa-interior-1280.jpg": "aa8e45b787395480d401351f94854694ee15d9a3df3b56254a7d04d0be5ad029",
+  "huwa-wordmark-header.png": "6bbabd3ce0c5e371f1d3863a7e757c6e3d7b95d6d60ab5239bac248e223d5a8c"
+};
+const landing = readFileSync(join(rootSite, "index.html"), "utf8");
+for (const [asset, sha] of Object.entries(mobileFiles)) {
+  const path = join(repoRoot, "assets/images", asset);
+  if (!existsSync(path) || createHash("sha256").update(readFileSync(path)).digest("hex") !== sha ||
+      !landing.includes('srcset="/huwa-chongli/assets/images/' + asset + '"')) {
+    errors.push("Missing or different guest image: " + asset);
+  }
+}
+if (!landing.includes('<span lang="en">Huwa Clay Pot Restaurant</span>') ||
+    !landing.includes("1F Ski Hall · Yun-Zen Jinling Cuiyunshan Hotel Chongli")) {
+  errors.push("Incorrect English storefront name or hotel");
+}
+
 for (const photo of winterPhotos) {
   const file = join(repoRoot, "assets/images", photo.file);
   if (!existsSync(file) || createHash("sha256").update(readFileSync(file)).digest("hex") !== photo.sha256) {
@@ -71,7 +94,8 @@ function validateHtml(file, root) {
   // fact-source entry. 崇礼土豆炖牛肉 was explicitly confirmed on 2026-11-03.
   const retiredClaims = ["凉拌崇礼莜面", "凉拌本地野菜", "崇礼土豆炖牛肉"]
     .filter((name) => !winterMenu.traditionalItems.includes(name));
-  if (retiredClaims.some((name) => html.includes(name))) {
+  if (retiredClaims.some((name) => html.includes(name) &&
+      !(root === rootSite && reviewedVisitDish(file, root, html, name)))) {
     errors.push(`${relative(root, file)}: retired menu claims must not reappear without new verification`);
   }
   const guide = guides.find((item) => file.endsWith(`${sep}articles${sep}${item.slug}${sep}index.html`));
@@ -81,6 +105,40 @@ function validateHtml(file, root) {
 
   const path = relative(root, file).split(sep).join("/").replace(/(^|\/)index\.html$/, "$1");
   const pageUrl = "https://huwachongli.com/" + (root === repoRoot ? "huwa-chongli/" : "") + path;
+  if (!path.startsWith("visit/")) {
+    if (root === rootSite && path === "") {
+      const winterBlock = html.match(/<div class="hw-winter">([\s\S]+?)<\/div>/)?.[1] ?? "";
+      if (!/周日至周四[^\n]+11:00–22:00[\s\S]+周五、周六[^\n]+11:00–24:00/.test(winterBlock)) {
+        errors.push("Incorrect homepage weekly schedule");
+      }
+      const call = html.match(/<nav class="mobile-actions"[^>]*>\s*<a href="tel:([^"]+)"/)?.[1];
+      if (call !== "+86" + operatingNotice.telephone) errors.push("Incorrect mobile call target");
+    }
+    const notices = [...html.matchAll(/<aside id="operating-notice"[\s\S]*?<\/aside>/g)];
+    const area = notices[0]?.[0] ?? "";
+    if (notices.length !== 1 || !area.includes("tel:+86" + operatingNotice.telephone) ||
+        !area.includes("tel:+86" + operatingNotice.backup) ||
+        !(path === "" && root === rootSite ? html :
+          area.replace('，</span><span style="display:block">', "，")).includes(operatingNotice.schedule)) {
+      errors.push(pageUrl + ": winter hours or phone notice differs");
+    }
+    if (root === repoRoot) {
+      if (!area.includes("Yun-Zen Jinling Cuiyunshan Hotel Chongli") ||
+          !area.includes("1F, Ski Equipment Hall") ||
+          !area.includes("Huwa Clay Pot Restaurant")) {
+        errors.push(pageUrl + ": guest location missing");
+      }
+      const entries = [...area.matchAll(/<a href="\/(visit\/[^"]*)" lang="([^"]+)" hreflang="([^"]+)"/g)];
+      if (entries.length !== guestPages.length || guestPages.some(([path,lang], i) =>
+          entries[i]?.[1] !== path || entries[i][2] !== lang || entries[i][3] !== lang)) {
+        errors.push(pageUrl + ": guest links missing from local guide");
+      }
+    }
+    const phoneTargets = [...html.matchAll(/href="tel:([^"]+)"/g)].map(a => a[1].replace(/^\+86/,""));
+    if (html.includes('href="tel:1') || !phoneTargets.every(n => [operatingNotice.telephone,operatingNotice.backup].includes(n))) {
+      errors.push(pageUrl + ": unexpected phone number");
+    }
+  }
   const visibleText = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " ");
   const identityReference = path === "" || path === "reputation/" || guide?.slug === "chongli-food-guide";
   if ((guide || identityReference) && !visibleText.includes(listingNames.amap)) {
@@ -257,6 +315,17 @@ if (rootReputation !== projectReputation) {
 }
 
 const restaurant = JSON.parse(rootRestaurant);
+if (restaurant.telephone !== "+86" + operatingNotice.telephone ||
+    !guestProfiles.every(u => restaurant.sameAs.includes(u)) ||
+    JSON.stringify(restaurant.openingHoursSpecification) !== JSON.stringify(restaurantEntity().openingHoursSpecification))
+  errors.push("Restaurant schedule or primary phone differs");
+for (const root of [rootSite,repoRoot]) {
+  const data = readFileSync(join(root,"llms.txt"),"utf8");
+  if (!guestProfiles.every(u => data.includes(u)) || !data.includes(operatingNotice.schedule) ||
+      !data.includes(operatingNotice.telephone) || /本页未列每日|未在本页列出/.test(data)) {
+    errors.push("Discovery text contact or hours differ");
+  }
+}
 if (restaurant["@id"] !== restaurantId || restaurant.url !== "https://huwachongli.com/") {
   errors.push("canonical restaurant identity is inconsistent");
 }
@@ -424,12 +493,18 @@ if (
 }
 
 for (const [file, expectedCount] of [
-  [join(rootSite, "sitemap.xml"), 10],
+  [join(rootSite, "sitemap.xml"), 10 + guestPages.length],
   [join(repoRoot, "sitemap.xml"), 9],
 ]) {
   const sitemap = readFileSync(file, "utf8");
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   const pageUrls = urls.filter((url) => !url.includes("/assets/images/"));
+  const isRoot = file === join(rootSite, "sitemap.xml");
+  const projectBase = publicHome + "huwa-chongli/";
+  const expected = [projectBase, projectBase + "reputation/", projectBase + "articles/",
+    ...guides.map(g => projectBase + "articles/" + g.slug + "/")];
+  if (isRoot) expected.push(publicHome, ...guestPages.map(([path]) => publicHome + path));
+  if (!expected.every(url => pageUrls.includes(url))) errors.push("Missing required sitemap entry in " + relative(repoRoot,file));
   if (pageUrls.length !== expectedCount) {
     errors.push(`${relative(repoRoot, file)} page URL count is ${pageUrls.length}`);
   }

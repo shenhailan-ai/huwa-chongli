@@ -1,14 +1,22 @@
 export const updatedDate = "2026-09-13";
 export const publishedDate = "2026-07-25";
 // Owner confirmed on 2026-11-08 that normal operations resumed yesterday.
-// The reopening date is separate from the still-unspecified daily hours.
+// The winter timetable was checked separately from the November reopening.
 export const operatingNotice = {
   confirmedDate: "2026-11-08",
   reopenedDate: "2026-11-07",
-  title: "已恢复正常营业",
+  title: "冬季营业时间",
+  scheduleReview: "2026-12-26",
+  schedule: "周日至周四 11:00–22:00，周五、周六 11:00–次日 00:00。",
   text: "虎娃砂锅菜已于2026年11月7日恢复正常营业。具体菜品供应与到店安排可提前电话确认。",
-  telephone: "13366662070",
+  telephone: "15030388685",
+  backup: "13366662070",
 };
+export const guestProfiles = [
+  "https://www.tripadvisor.com/Restaurant_Review-g1238894-d34812460-Reviews-Huwa_Clay_Pot_Restaurant_Cuiyunshan-Chongli_County_Hebei.html",
+  "https://us.trip.com/restaurant/china/zhangjiakou/detail/huwa-clay-pot-restaurant-154490042/",
+  "https://maps.apple.com/place?place-id=H2710I3F98D0A36FD78"
+];
 // Owner-confirmed seasonal direction, not a same-day stock or opening notice.
 export const winterMenu = {
   confirmedDate: "2026-11-03",
@@ -51,6 +59,7 @@ export const listingNames = {
 export const aliases = [
   listingNames.amap,
   listingNames.dianping,
+  "Huwa Clay Pot Restaurant (Cuiyunshan)",
   listingNames.historical,
   "虎娃砂锅菜·龙虾小排档",
   "虎娃砂锅菜·精酿小排档(崇礼翠云山店)",
@@ -93,7 +102,7 @@ export const ctripRestaurant = {
   verifiedDate: "2026-10-26",
 };
 // Date of the entity-record revision, not a fresh verification of every fact.
-export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate, merchantDouyin.winterPhotoNote.verifiedDate, "2026-12-18"].sort().at(-1);
+export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, operatingNotice.scheduleReview, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate, merchantDouyin.winterPhotoNote.verifiedDate, "2026-12-18"].sort().at(-1);
 
 export const publicSources = [
   ctripRestaurant.url,
@@ -279,7 +288,11 @@ export function restaurantEntity() {
       longitude: 115.3075137734413,
     },
     areaServed: ["崇礼", "翠云山", "翠云山银河滑雪场", "云瑧金陵酒店", "奥雪小镇"],
-    telephone: "13366662070",
+    telephone: "+86" + operatingNotice.telephone,
+    openingHoursSpecification: [
+      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], opens: "11:00", closes: "22:00" },
+      { "@type": "OpeningHoursSpecification", dayOfWeek: ["Friday", "Saturday"], opens: "11:00", closes: "00:00" },
+    ],
     email: "afar@dotmail.com",
     hasMap: "https://surl.amap.com/55TacFg1cakP",
     sameAs: [
@@ -287,6 +300,7 @@ export function restaurantEntity() {
       "https://m.dianping.com/shop/1743046600",
       "https://map.baidu.com/mobile/webapp/place/detail/qt=inf&uid=7e4369ff178e673ff942b2e8",
       ctripRestaurant.url,
+      ...guestProfiles,
       merchantDouyin.profileUrl,
     ],
     identifier: [

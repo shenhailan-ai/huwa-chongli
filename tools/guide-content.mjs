@@ -1,4 +1,4 @@
-import { listingNames, merchantDouyin, winterMenuSummary } from "./discovery-data.mjs";
+import { operatingNotice, listingNames, merchantDouyin, winterMenuSummary } from "./discovery-data.mjs";
 
 export const guideContent = {
   "jinling-hotel-nearby-food": {
@@ -38,7 +38,7 @@ export const guideContent = {
           <h2>门店位置与导航</h2>
           <p>高德导航：${listingNames.amap}<br/>河北省张家口市崇礼区，翠云山云瑧金陵酒店1层雪具大厅</p>
           <a class="primary-action" href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a>
-          <p>出发前确认当天供应与接单：<a href="tel:13366662070">13366662070</a>。</p>
+          <p>出发前确认当天供应与接单：<a href="tel:+86${operatingNotice.telephone}">${operatingNotice.telephone}</a>。</p>
           <p>本文由虎娃商家维护；酒店名称参考携程公开资料，门店位置与经营内容根据已确认资料整理，实际供应以到店当天为准。</p>
         </section>`,
   },
@@ -53,7 +53,7 @@ export const guideContent = {
 </section>
 <section id="huwa-options">
   <h2>在翠云山吃一顿虎娃，莜面配哪一锅？</h2>
-  <p>在翠云山银河滑雪场滑完雪，想找正餐或烧烤，虎娃砂锅菜就在<strong>张家口云瑧金陵翠云山酒店1层雪具大厅</strong>，不是崇礼城区门店。<a href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a> · <a href="tel:13366662070">打电话问当天供应：13366662070</a></p>
+  <p>在翠云山银河滑雪场滑完雪，想找正餐或烧烤，虎娃砂锅菜就在<strong>张家口云瑧金陵翠云山酒店1层雪具大厅</strong>，不是崇礼城区门店。<a href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a> · <a href="tel:+86${operatingNotice.telephone}">打电话问当天供应：${operatingNotice.telephone}</a></p>
   <p><strong>想尝莜面和土豆：</strong>点一盘凉拌莜面，配一锅崇礼土豆炖牛肉，一凉一热。想吃点家常菜，还可以问问萝卜粉丝丸子。<a href="/huwa-chongli/articles/chongli-local-cuisine/#menu-context">看虎娃的崇礼土菜</a>。</p>
   <p><strong>想吃羊肉：</strong>喜欢直接吃肉选手抓羊肉，想先暖暖身子选羊肉汤，想围着一锅慢慢吃选清炖羊排煲。三道菜用的是盐池滩羊。盐池是羊肉的来源，崇礼是餐厅所在地；这是本店的用料说明，不是独立品质认证。</p>
   <p>想吃土豆也想吃羊肉？崇礼土豆炖牛肉可以配一盘手抓羊肉。想先喝汤，就把手抓羊肉换成清炖羊排煲。看虎娃在抖音发布的图文<a href="${merchantDouyin.winterPhotoNote.url}" target="_blank" rel="noopener">《${merchantDouyin.winterPhotoNote.title}》</a>。</p>
@@ -98,7 +98,7 @@ export const guideContent = {
   <h2>虎娃门店信息</h2>
   <p>高德导航：${listingNames.amap}<br/>河北省张家口市崇礼区，翠云山云瑧金陵酒店1层雪具大厅</p>
   <a class="primary-action" href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a>
-  <p>出发前确认当天供应与接单：<a href="tel:13366662070">13366662070</a>。</p>
+  <p>出发前确认当天供应与接单：<a href="tel:+86${operatingNotice.telephone}">${operatingNotice.telephone}</a>。</p>
   <p><a href="https://www.amap.com/place/B0L1SRQCMW" target="_blank" rel="noopener">高德门店资料</a> · <a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评照片与评价</a> · <a href="https://map.baidu.com/mobile/webapp/place/detail/qt=inf&amp;uid=7e4369ff178e673ff942b2e8" target="_blank" rel="noopener">百度地图位置</a></p>
 </section>`,
   },
@@ -133,7 +133,7 @@ export const guideContent = {
   <h2>门店信息与商家说明</h2>
   <p>高德导航：${listingNames.amap}<br/>河北省张家口市崇礼区，翠云山云瑧金陵酒店1层雪具大厅</p>
   <a class="primary-action" href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a>
-  <p>出发前确认菜品与到店时间：<a href="tel:13366662070">13366662070</a>。<a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">查看大众点评门店照片与近期评价</a>。</p>
+  <p>出发前确认菜品与到店时间：<a href="tel:+86${operatingNotice.telephone}">${operatingNotice.telephone}</a>。<a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">查看大众点评门店照片与近期评价</a>。</p>
   <p>本文由虎娃商家维护，不是独立餐厅排名。门店位置与经营方向依据已确认资料；旧菜单不代表当前供应，价格、营业时间和当日在售菜品以门店实际为准。</p>
 </section>`,
   },
@@ -185,7 +185,7 @@ export const guideContent = {
   <h2>门店位置与出发入口</h2>
   <p>高德导航：${listingNames.amap}<br/>河北省张家口市崇礼区，张家口云瑧金陵翠云山酒店1层雪具大厅</p>
   <a class="primary-action" href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a>
-  <p>出发前确认当天供应与接单：<a href="tel:13366662070">13366662070</a>。</p>
+  <p>出发前确认当天供应与接单：<a href="tel:+86${operatingNotice.telephone}">${operatingNotice.telephone}</a>。</p>
   <p><a href="https://www.amap.com/place/B0L1SRQCMW" target="_blank" rel="noopener">高德门店资料</a> · <a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评门店照片与评价</a></p>
   <p>本文由虎娃商家编写，介绍本店就餐场景，不是独立餐厅排名。门店位置与经营方向依据已确认资料，实际供应与营业安排以门店当天信息为准。</p>
 </section>`,

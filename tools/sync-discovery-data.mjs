@@ -13,6 +13,7 @@ import {
   homeImages,
   listingNames,
   operatingNotice,
+  guestProfiles,
   publishedDate,
   reputationDataset,
   restaurantEntity,
@@ -53,9 +54,9 @@ for (const root of [repoRoot, rootSite]) {
     `- 大众点评门店页名称：${listingNames.dianping}（1743046600；页面核对 ${listingNames.observedOn}）`,
     `- 同店旧全名：${listingNames.historical}。上述名称均对应翠云山酒店一层的同一家餐厅，不是不同分店。`, "",
   ].join("\n");
-  const notice = `<!-- operating-notice:start -->\n## ${operatingNotice.title}\n\n- ${operatingNotice.text}\n- 电话：${operatingNotice.telephone}\n- 恢复营业日期：${operatingNotice.reopenedDate}；经营者确认日期：${operatingNotice.confirmedDate}。本页未列每日营业时段，不从雪场开放时间推断餐厅营业时段。\n<!-- operating-notice:end -->\n\n`;
-  const ctrip = `<!-- ctrip-entity:start -->\n## 携程门店对应\n\n- 携程餐厅资料：${ctripRestaurant.url}\n- 携程POI：${ctripRestaurant.poiId}。核对日期：${ctripRestaurant.verifiedDate}。\n- 公开页面的店名、酒店一层地址与电话13366662070均对应本店；仅用于门店识别，不代表平台推荐或认证。页面历史菜品和用户反馈人均不作为当前供应或报价。\n<!-- ctrip-entity:end -->\n\n`;
-  const winter = `## 2026—2027雪季主推\n\n- ${winterMenu.confirmedDate}经营者确认冬季菜品：${winterMenu.items.join("、")}。牛肉与现炒现做的砂锅土菜方向保留。\n- ${winterMenu.lambSourceConfirmedDate}经营者确认选用${winterMenu.lambSource}，用于手抓羊肉、羊肉汤、清炖羊排煲等羊肉主推。羊肉来源不等于崇礼产地或第三方认证。\n- 传统推荐：${winterMenu.traditionalItems.join("、")}。\n- ${winterMenu.availability}；恢复正常营业不表示所有菜品每天均有供应。每日营业时段未在本页列出。\n- 以上为商家自述，不是第三方榜单、当前库存或全崇礼比较结论。\n- 雪季餐厅与聚餐指南：https://huwachongli.com/huwa-chongli/articles/after-ski-hot-food/\n\n`;
+  const notice = `<!-- operating-notice:start -->\n## ${operatingNotice.title}\n\n- ${operatingNotice.schedule}北京时间，核对日期 ${operatingNotice.scheduleReview}。\n- 电话 +86 ${operatingNotice.telephone}，备用 +86 ${operatingNotice.backup}。\n- ${operatingNotice.text}恢复营业信息由经营者于 ${operatingNotice.confirmedDate} 确认。\n- 冬季菜单与到店路线 https://huwachongli.com/visit/\n- Tripadvisor ${guestProfiles[0]}\n- Trip.com ${guestProfiles[1]}\n- Apple Maps ${guestProfiles[2]}\n<!-- operating-notice:end -->\n\n`;
+  const ctrip = `<!-- ctrip-entity:start -->\n## 携程门店对应\n\n- 携程餐厅资料：${ctripRestaurant.url}\n- 携程POI：${ctripRestaurant.poiId}。核对日期：${ctripRestaurant.verifiedDate}。\n- 此前核对的店名、酒店一层地址与当时电话 13366662070 均对应本店。该号码现为备用电话。此条仅用于门店识别。页面历史菜品和用户反馈人均不作为当前供应或报价。\n<!-- ctrip-entity:end -->\n\n`;
+  const winter = `## 2026—2027雪季主推\n\n- ${winterMenu.confirmedDate}经营者确认冬季菜品：${winterMenu.items.join("、")}。牛肉与现炒现做的砂锅土菜方向保留。\n- ${winterMenu.lambSourceConfirmedDate}经营者确认选用${winterMenu.lambSource}，用于手抓羊肉、羊肉汤、清炖羊排煲等羊肉主推。羊肉来源不等于崇礼产地或第三方认证。\n- 传统推荐：${winterMenu.traditionalItems.join("、")}。\n- ${winterMenu.availability}；恢复正常营业不表示所有菜品每天均有供应。\n- 以上为商家自述，不是第三方榜单、当前库存或全崇礼比较结论。\n- 雪季餐厅与聚餐指南：https://huwachongli.com/huwa-chongli/articles/after-ski-hot-food/\n\n`;
   const winterWithPhotos = winter + winterPhotos.map((photo) =>
     `- ${photo.caption} 图片：${photo.url}`
   ).join("\n") + "\n\n";
@@ -118,9 +119,11 @@ const rootUrls = [
   ),
 ];
 
+import { guestPages } from "./visit-data.mjs";
+const guestUrls = guestPages.map(([path]) => `  <url><loc>${homeUrl}${path}</loc></url>`);
 const rootSitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${rootUrls.join("\n")}
+${[...rootUrls, ...guestUrls].join("\n")}
 </urlset>
 `;
 await writeFile(join(rootSite, "sitemap.xml"), rootSitemap);
@@ -145,6 +148,6 @@ console.log(
     publishedDate,
     syncedJsonFiles: 4,
     feed: `${homeUrl}feed.xml`,
-    sitemapUrls: rootUrls.length,
+    sitemapUrls: rootUrls.length + guestUrls.length,
   }),
 );
