@@ -252,7 +252,12 @@ function updateArticleDisclosure(html, guide) {
 function updateArticlePhoto(html, guide) {
   if (!guide) return html;
   const caption = guide.imageCaption ?? guide.imageAlt;
-  const figure = `<figure class="article-photo"><img src="${guide.image}" width="${guide.imageWidth}" height="${guide.imageHeight}" alt="${guide.imageAlt}" loading="lazy" decoding="async"/><figcaption>${caption}</figcaption></figure>`;
+  // Keep link previews landscape. Display the unmodified route photo from the sign down.
+  const photo = guide.entrancePhoto;
+  const media = photo
+    ? `<img src="${photo.url}" width="${photo.width}" height="${photo.height}" alt="${photo.alt}" style="height:auto;aspect-ratio:16/10;object-fit:cover;object-position:center top" loading="lazy" decoding="async"/>`
+    : `<img src="${guide.image}" width="${guide.imageWidth}" height="${guide.imageHeight}" alt="${guide.imageAlt}" loading="lazy" decoding="async"/>`;
+  const figure = `<figure class="article-photo">${media}<figcaption>${caption}</figcaption></figure>`;
   if (html.includes('class="article-photo"')) {
     return html.replace(/<figure class="article-photo">[\s\S]*?<\/figure>/, figure);
   }

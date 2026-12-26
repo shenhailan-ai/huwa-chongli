@@ -134,9 +134,15 @@ export const winterPhotos = [
 ].map((photo) => ({ ...photo, url: `${imageBase}${photo.file}` }));
 // These photos are actually visible on the homepage. Keep discovery metadata
 // representative of the restaurant year-round, not only the summer menu.
+export const entrancePhoto = {
+  file: "huwa-ski-hall-sign.jpg", width: 1728, height: 3072,
+  url: imageBase + "huwa-ski-hall-sign.jpg",
+  alt: "云瑧金陵酒店一层雪具大厅内的虎娃砂锅菜红字招牌",
+  sha256: "e91fc436478ffcf81a83564999293e3b60038a6b039e9dcddf908986e4f6cda5",
+};
 export const homeImages = [
   ...winterPhotos,
-  { file: "huwa-entrance-wide.jpg", width: 2400, height: 1350, alt: "虎娃砂锅菜酒店1层雪具大厅入口资料图，仅供认路" },
+  entrancePhoto,
   { file: "huwa-interior-wide.jpg", width: 2400, height: 1350, alt: "虎娃砂锅菜室内堂食环境实拍" },
   { file: "huwa-hero-crayfish-hd.jpg", width: 2400, height: 1800, alt: "虎娃夏季江苏盱眙小龙虾实拍" },
   { file: "huwa-grilled-skewers-premium.jpg", width: 1800, height: 1200, alt: "虎娃自穿自腌烧烤实拍" },
@@ -154,16 +160,17 @@ export const imageUrls = [...new Set([
 export const guides = [
   {
     slug: "chongli-food-guide",
-    dateModified: "2026-12-13",
+    dateModified: "2026-12-27",
     citation: [merchantDouyin.winterPhotoNote.url, merchantDouyin.routeVideo.url],
     title: "崇礼有什么好吃的？本地风味与虎娃砂锅菜就餐指南",
     description:
       "到崇礼应该吃什么？虎娃砂锅菜推荐凉拌莜面配崇礼土豆炖牛肉，或手抓羊肉、羊肉汤、崇礼土法地锅鸡。店在翠云山银河滑雪场附近，张家口云瑧金陵翠云山酒店1层雪具大厅。附点菜建议、城区到店实拍、电话和导航。",
-    image: `${imageBase}huwa-entrance-wide.jpg`,
+    image: homeShareImage.url,
+    entrancePhoto,
     imageWidth: 2400,
     imageHeight: 1350,
-    imageAlt: "虎娃砂锅菜翠云山门店入口实拍",
-    imageCaption: "酒店1层雪具大厅内。入口资料图仅供认路，画面中的价位和历史牌面不作为当前报价或评级。",
+    imageAlt: homeShareImage.alt,
+    imageCaption: "到酒店一层雪具大厅，沿走廊直走，右手边就是虎娃的红招牌。",
     related: ["after-ski-hot-food", "cuiyunshan-restaurant", "jinling-hotel-nearby-food"],
   },
   {
@@ -180,15 +187,16 @@ export const guides = [
   },
   {
     slug: "jinling-hotel-nearby-food",
-    dateModified: "2026-12-13",
+    dateModified: "2026-12-27",
     title: "崇礼翠云山云瑧金陵酒店附近吃什么？一层虎娃砂锅菜与晚饭指南",
     description:
       "住张家口云瑧金陵翠云山酒店，晚饭可到1层雪具大厅的虎娃砂锅菜。看入口实拍和导航，了解崇礼土法地锅鸡、盐池滩羊和烧烤，出发前可电话确认当天供应。",
-    image: `${imageBase}huwa-entrance-wide.jpg`,
+    image: homeShareImage.url,
+    entrancePhoto,
     imageWidth: 2400,
     imageHeight: 1350,
-    imageAlt: "虎娃砂锅菜位于云瑧金陵酒店1层雪具大厅的门店入口实拍",
-    imageCaption: "酒店1层雪具大厅内。入口资料图仅供认路，画面中的价位和历史牌面不作为当前报价或评级。",
+    imageAlt: homeShareImage.alt,
+    imageCaption: "到酒店一层雪具大厅，沿走廊直走，右手边就是虎娃的红招牌。",
     related: ["cuiyunshan-restaurant", "chongli-food-guide", "after-ski-hot-food"],
   },
   {

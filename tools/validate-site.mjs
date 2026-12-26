@@ -20,6 +20,7 @@ import {
   updatedDate,
   winterMenu,
   winterPhotos,
+  entrancePhoto,
 } from "./discovery-data.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,7 +47,7 @@ if (!landing.includes('<span lang="en">Huwa Clay Pot Restaurant</span>') ||
   errors.push("Incorrect English storefront name or hotel");
 }
 
-for (const photo of winterPhotos) {
+for (const photo of [...winterPhotos, entrancePhoto]) {
   const file = join(repoRoot, "assets/images", photo.file);
   if (!existsSync(file) || createHash("sha256").update(readFileSync(file)).digest("hex") !== photo.sha256) {
     errors.push(photo.file + ": winter photo differs from the reviewed merchant asset");
@@ -90,6 +91,9 @@ function lookupResource(url) {
 function validateHtml(file, root) {
   htmlCount += 1;
   const html = readFileSync(file, "utf8");
+  if (html.includes("huwa-entrance-wide.jpg") || html.includes("huwa-sandpot-mapo-tofu.jpg")) {
+    errors.push(relative(root, file) + ": outdated store photo");
+  }
   // A previously retired dish can return only after an exact owner-confirmed
   // fact-source entry. 崇礼土豆炖牛肉 was explicitly confirmed on 2026-11-03.
   const retiredClaims = ["凉拌崇礼莜面", "凉拌本地野菜", "崇礼土豆炖牛肉"]
@@ -226,6 +230,9 @@ function validateHtml(file, root) {
     const photoCount = html.match(/class="article-photo"/g)?.length ?? 0;
     const cssCount =
       html.match(/href="\/huwa-chongli\/article-images\.css"/g)?.length ?? 0;
+    if (guide?.entrancePhoto && !html.includes('<figure class="article-photo"><img src="' + entrancePhoto.url + '"')) {
+      errors.push(relative(root, file) + ": missing the verified ski hall entrance");
+    }
     if (photoCount !== 1) {
       errors.push(`${relative(root, file)}: article-photo count is ${photoCount}`);
     }
@@ -519,9 +526,9 @@ for (const image of [
   "huwa-grilled-skewers.jpg",
   "huwa-hand-threaded-skewers.jpg",
   "huwa-restaurant-interior.jpg",
-  "huwa-entrance-wide.jpg",
+  entrancePhoto.file,
   "huwa-interior-wide.jpg",
-  "huwa-sandpot-mapo-tofu.jpg",
+  "huwa-yanchi-shouzhua-lamb-real-202611.jpg",
 ]) {
   const file = join(repoRoot, "assets/images", image);
   if (!existsSync(file)) errors.push(`missing image: ${image}`);

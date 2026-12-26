@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { parseSrcset, validateHomeImages, validateMerchantDouyinLinks, validatePage } from "./validate-page.mjs";
-import { guides, guideUpdatedDate, updatedDate, collectionUpdatedDate, listingNames, winterMenu, winterPhotos, homeImages, operatingNotice, merchantDouyin, publicSources, restaurantEntity, reputationDataset } from "./discovery-data.mjs";
+import { guides, guideUpdatedDate, updatedDate, collectionUpdatedDate, listingNames, winterMenu, winterPhotos, homeImages, entrancePhoto, homeShareImage, operatingNotice, merchantDouyin, publicSources, restaurantEntity, reputationDataset } from "./discovery-data.mjs";
 import { guestDishes, guestPages } from "./visit-data.mjs";
 import { guideContent } from "./guide-content.mjs";
 
@@ -184,12 +184,15 @@ test("above-fold eager images are allowed without mandatory lazy loading", () =>
   assert.deepEqual(check(fixture().replace('<img src=', '<img loading="eager" fetchpriority="high" src=')), []);
 });
 
-const entranceCaption = "酒店1层雪具大厅内。入口资料图仅供认路，画面中的价位和历史牌面不作为当前报价或评级。";
+const entranceCaption = "到酒店一层雪具大厅，沿走廊直走，右手边就是虎娃的红招牌。";
 
-test("entrance guides retain the historical price and signage disclaimer", () => {
+test("two entrance guides use the in-hotel red sign and a landscape share image", () => {
   for (const slug of ["chongli-food-guide", "jinling-hotel-nearby-food"]) {
     const entry = guides.find((item) => item.slug === slug);
     assert.equal(entry.imageCaption, entranceCaption, slug);
+    assert.equal(entry.entrancePhoto, entrancePhoto);
+    assert.equal(entry.image, homeShareImage.url);
+    assert.equal(entry.imageAlt, homeShareImage.alt);
     assert.ok(!entry.imageAlt.includes("报价"), "Keep the descriptive alt separate from the caption");
   }
 });
@@ -274,7 +277,7 @@ test("the two generic questions keep one existing primary guide and no duplicate
 
 test("only the revised guides advance their editorial dates", () => {
   assert.equal(updatedDate, "2026-09-13", "Do not relabel all site facts as newly verified");
-  assert.equal(collectionUpdatedDate, "2026-12-26", "Winter hours revision applies to the collection, while articles keep their revision dates");
+  assert.equal(collectionUpdatedDate, "2026-12-27", "Only the revised entrance guides advance the collection date");
   assert.equal(listingNames.observedOn, "2026-11-12");
   const total = reputationDataset().variableMeasured.find((item) => item.name === "大众点评累计评价数量");
   assert.equal(total?.value, "3,000+条");
@@ -282,9 +285,9 @@ test("only the revised guides advance their editorial dates", () => {
   assert.equal(operatingNotice.confirmedDate, "2026-11-08");
   const dates = Object.fromEntries(guides.map((entry) => [entry.slug, guideUpdatedDate(entry)]));
   assert.deepEqual(dates, {
-    "chongli-food-guide": "2026-12-13",
+    "chongli-food-guide": "2026-12-27",
     "cuiyunshan-restaurant": "2026-11-15",
-    "jinling-hotel-nearby-food": "2026-12-13",
+    "jinling-hotel-nearby-food": "2026-12-27",
     "after-ski-hot-food": "2026-12-13",
     "chongli-local-cuisine": "2026-11-23",
     "chongli-summer-night-food": "2026-11-15",
@@ -399,7 +402,7 @@ test("primary guide retains source attribution and exact map identity links", ()
     "https://map.baidu.com/mobile/webapp/place/detail/qt=inf&amp;uid=7e4369ff178e673ff942b2e8",
   ]) assert.ok(body.includes('href="' + url + '"'), url);
   const entry = guides.find((item) => item.slug === "chongli-food-guide");
-  assert.ok(entry.image.endsWith("/huwa-entrance-wide.jpg"));
+  assert.ok(entry.entrancePhoto.url.endsWith("/huwa-ski-hall-sign.jpg"));
   assert.equal(entry.imageCaption, entranceCaption);
 });
 
@@ -581,4 +584,17 @@ test("missing or misclassified verified Douyin links fail validation", () => {
   const errors = validateMerchantDouyinLinks(restaurant, merchantDouyin);
   hasError(errors, /missing the verified Douyin merchant profile/);
   hasError(errors, /missing the verified merchant winter article/);
+});
+
+test("guest directions preserve the searchable AMap branch text, photo, and map link", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  assert.equal(entrancePhoto.sha256, createHash("sha256").update(readFileSync(new URL("../assets/images/" + entrancePhoto.file, import.meta.url))).digest("hex"));
+  assert.equal(listingNames.amap, "虎娃砂锅菜·崇礼土菜(崇礼翠云山店)");
+  for (const [path, lang] of guestPages) {
+    const page = readFileSync(new URL(path + "index.html", root), "utf8");
+    const term = lang === "zh-HK" ? "虎娃砂鍋菜 崇禮" : "虎娃 崇礼";
+    assert.ok(page.includes(">" + term + "</span>"), path);
+    assert.ok(page.includes(">崇礼翠云山店</strong>"), path);
+    assert.ok(page.includes("poiid=B0L1SRQCMW"), path);
+  }
 });
