@@ -598,3 +598,14 @@ test("guest directions preserve the searchable AMap branch text, photo, and map 
     assert.ok(page.includes("poiid=B0L1SRQCMW"), path);
   }
 });
+
+test("store verification and the dated review count stay distinct on the guest pages", () => {
+  for (const page of ["articles/index.html", "reputation/index.html", "index.html"]) {
+    const text = readFileSync(new URL("../" + page, import.meta.url), "utf8");
+    assert.ok(text.includes('<time datetime="2026-09-13">门店基础资料核对于2026年9月13日</time>'));
+    if (page !== "index.html") {
+      assert.equal(text.split("大众点评累计评价数统计截至2026年12月18日").length, 2);
+      assert.doesNotMatch(text, /(门店与口碑资料|公开核对资料)更新于/);
+    }
+  }
+});

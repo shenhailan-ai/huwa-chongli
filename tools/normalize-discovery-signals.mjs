@@ -15,6 +15,7 @@ import {
   imageBase,
   operatingNotice,
   restaurantEntity,
+  reputationDataset,
   restaurantId,
   updatedDate,
   updatedDateChinese,
@@ -303,16 +304,23 @@ function enhanceAccessibility(html) {
   return html;
 }
 
+function reviewDisclosure() {
+  const metric = reputationDataset().variableMeasured.find(item => item.name === "大众点评累计评价数量");
+  const asOf = metric?.description.match(/\d{4}年\d{1,2}月\d{1,2}日/)?.[0];
+  if (!asOf) throw new Error("Review count needs a dated source");
+  return '大众点评累计评价数统计截至' + asOf;
+}
+
 function normalizeVisibleDates(html, guide) {
   if (guide) return html;
   return html
     .replace(
-      /<time datetime="[^"]+">资料核对：[^<]+<\/time>/g,
-      `<time datetime="${updatedDate}">资料核对：${updatedDateChinese}</time>`,
+      /<time datetime="[^"]+">(?:门店基础|门店)?资料核对[：于][^<]+<\/time>/g,
+      `<time datetime="${updatedDate}">门店基础资料核对于${updatedDateChinese}</time>`,
     )
     .replace(
-      /公开核对资料更新于\d{4}年\d{1,2}月\d{1,2}日/g,
-      `公开核对资料更新于${updatedDateChinese}`,
+      /(?:公开核对资料更新于|大众点评累计评价数统计截至)\d{4}年\d{1,2}月\d{1,2}日/g,
+      reviewDisclosure(),
     );
 }
 
@@ -333,12 +341,12 @@ function enhanceArticleIndex(html, path) {
   if (!html.includes('class="hub-disclosure"')) {
     html = html.replace(
       /(<p class="article-lead">[\s\S]*?<\/p>)/,
-      `$1<p class="hub-disclosure"><time datetime="${updatedDate}">资料核对：${updatedDateChinese}</time> · 商家维护内容，实时评价数量和评分以大众点评门店页为准。</p>`,
+      `$1<p class="hub-disclosure"><time datetime="${updatedDate}">门店基础资料核对于${updatedDateChinese}</time> · 商家维护内容，实时评价数量和评分以大众点评门店页为准。</p>`,
     );
   }
   return html.replace(
     /<p>门店与口碑资料更新于[^<]*<\/p>/,
-    `<p>门店与口碑资料更新于${updatedDateChinese}</p>`,
+    `<p>${reviewDisclosure()}</p>`,
   );
 }
 

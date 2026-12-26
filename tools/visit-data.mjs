@@ -157,11 +157,11 @@ export const guestAssets = {
   "visit/img/step-01.jpg": "16bdb30e2494a253cd8aca1837f0079af9b7eea9554669162bba4714ade0345c",
   "visit/img/step-02.jpg": "803872c40ad7374dd8484920ebae5c53d2598540b8402e9ea08f08096a59da9c",
   "visit/img/step-03.jpg": "fd67afd391762006baf6f7696798acc0fc2a59520eceaaa44b9ed3120760cec1",
-  "visit/routes/01_虎娃找店_英语.jpg": "4fdd78ffe19ff2c4a635cfb2700a093791fb394d668a55609bbec2e174d0f7a8",
-  "visit/routes/02_虎娃找店_香港繁中.jpg": "c5afb8a44143742c0e0815af604e590680027b374a63d35297102773cf8f4834",
-  "visit/routes/03_虎娃找店_马来语.jpg": "5f1307ede96a45f60b0f0d705c295c99aeaf097f7e400c695f107ffe764a080c",
-  "visit/routes/04_虎娃找店_日语.jpg": "5f20803aebeba586bd8a212f3f0f53f13e01e7e2722c0dd151635a84cb689b62",
-  "visit/routes/05_虎娃找店_韩语.jpg": "302f399db93a0a43a485be5a25a635344f0a2847e8168e6935f9f5bcfe326930",
-  "visit/routes/06_虎娃找店_简中.jpg": "24bf1ad6c323632c053238521043c3eabb94830f251281b4aa7b37e21c18c5be",
+  "visit/routes/01_虎娃找店_英语.jpg": "ceac2b842215d39faf4f055a9608dde36ff49c4904d503ca1fb210bdcea91e7f",
+  "visit/routes/02_虎娃找店_香港繁中.jpg": "6f3c344a13bf93f543e3d666a1acaf5e5f0f0d844c97b27b5ebeeab9611ef25f",
+  "visit/routes/03_虎娃找店_马来语.jpg": "6faef3d9300ec3bcf93200f435657f3fb078508152777f70f7d52304c721568f",
+  "visit/routes/04_虎娃找店_日语.jpg": "bbe588b60f128a81a99cd2e782c5e72b25aac063c79177039b43bf857331071f",
+  "visit/routes/05_虎娃找店_韩语.jpg": "19311c0b820c8fcbb3ad0ea44f799c6f7c26627598f5daab8be682af844ae377",
+  "visit/routes/06_虎娃找店_简中.jpg": "d0ef642594d4896412371092cc64ce046da4a1a4160d92362975578cd21ce369",
   "visit/styles.css": "b45bf177b963ec37a143288a699dac39d78a0790e6a57a1d39f99bc8c0a803f9"
 };
