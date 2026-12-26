@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { parseSrcset, validateHomeImages, validateMerchantDouyinLinks, validatePage } from "./validate-page.mjs";
 import { guides, guideUpdatedDate, updatedDate, collectionUpdatedDate, listingNames, winterMenu, winterPhotos, homeImages, operatingNotice, merchantDouyin, publicSources, restaurantEntity, reputationDataset } from "./discovery-data.mjs";
+import { guestDishes, guestPages } from "./visit-data.mjs";
 import { guideContent } from "./guide-content.mjs";
 
 const origin = "https://huwachongli.com";
@@ -302,23 +303,33 @@ test("primary answer connects Huwa to a Chongli food choice without relocating t
   assert.match(body, /不是虎娃的当日菜单/);
 });
 
-test("merchant menu resolves to the actual ordering section with only confirmed dishes and photos", () => {
+test("restaurant metadata routes both menu properties to the published multilingual menu", () => {
+  const entity = restaurantEntity();
+  assert.equal(entity.menu, origin + "/visit/");
+  assert.equal(entity.hasMenu["@type"], "Menu");
+  assert.equal(entity.hasMenu.url, entity.menu);
+  assert.match(entity.hasMenu.description, /当天供应/);
+  assert.deepEqual([...entity.hasMenu.inLanguage].sort(), ["en", "ja", "ko", "ms", "zh-HK", "zh-Hans"]);
+  assert.equal(entity.hasMenu.hasMenuItem, undefined);
+  assert.equal(guestPages.length, 6);
+  assert.equal(guestDishes.length, 15);
+  assert.deepEqual(guestDishes[6], ["经典羊肉串", 6]);
+  assert.deepEqual(guestDishes[14], ["凉拌崇礼莜面", 20]);
+  for (const [path, lang] of guestPages) {
+    assert.ok(entity.hasMenu.inLanguage.includes(lang));
+    assert.equal(new URL(path, origin).href.startsWith(entity.menu), true);
+  }
+});
+
+test("the Chinese guide continues to list its seven confirmed ordering suggestions", () => {
   const { body, lead } = guideContent["chongli-food-guide"];
   const entity = restaurantEntity();
-  const menu = entity.hasMenu;
-  assert.equal(menu["@type"], "Menu");
-  assert.equal(menu.url, origin + "/huwa-chongli/articles/chongli-food-guide/#huwa-options");
   const section = body.match(/<section id="huwa-options">([\s\S]*?)<\/section>/)[1];
   assert.match(section, /当天供应/);
-  assert.match(menu.description, /当天供应/);
-  assert.deepEqual(menu.hasMenuItem.map(item => item.name), [
-    "萝卜粉丝丸子", "崇礼土豆炖牛肉", "凉拌莜面", "崇礼土法地锅鸡", "手抓羊肉", "羊肉汤", "清炖羊排煲",
-  ]);
-  for (const item of menu.hasMenuItem) {
-    assert.equal(item["@type"], "MenuItem");
-    assert.ok(section.includes(item.name) && entity.description.includes(item.name), item.name);
-    assert.equal(item.image, winterPhotos.find(photo => photo.dish === item.name)?.url);
-    assert.equal(item.offers, undefined);
+  const names = ["萝卜粉丝丸子", "崇礼土豆炖牛肉", "凉拌莜面", "崇礼土法地锅鸡", "手抓羊肉", "羊肉汤", "清炖羊排煲"];
+  assert.deepEqual([...winterMenu.traditionalItems, ...winterMenu.items.filter(name => name !== "烧烤")], names);
+  for (const name of names) {
+    assert.ok(section.includes(name) && entity.description.includes(name), name);
   }
   assert.match(lead, /凉拌莜面.*崇礼土豆炖牛肉/);
   assert.match(section, /翠云山银河滑雪场.*张家口云瑧金陵翠云山酒店1层雪具大厅/);

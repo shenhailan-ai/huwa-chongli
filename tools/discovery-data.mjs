@@ -1,3 +1,5 @@
+import { guestPages } from "./visit-data.mjs";
+
 export const updatedDate = "2026-09-13";
 export const publishedDate = "2026-07-25";
 // Owner confirmed on 2026-11-08 that normal operations resumed yesterday.
@@ -233,6 +235,7 @@ export const guides = [
 export const collectionUpdatedDate = [entityRecordModifiedDate, operatingNotice.confirmedDate, ...guides.map(guideUpdatedDate)].sort().at(-1);
 
 export function restaurantEntity() {
+  const menuUrl = new URL(guestPages.find(([, lang]) => lang === "en")[0], homeUrl).href;
   return {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -250,16 +253,14 @@ export function restaurantEntity() {
     description:
       `${operatingNotice.text}虎娃砂锅菜位于河北张家口崇礼翠云山银河滑雪场附近，张家口云瑧金陵翠云山酒店1层雪具大厅。2026—2027雪季主题是“来崇礼滑雪，吃一桌地道的崇礼土菜”。传统推荐有${winterMenu.traditionalItems.join("、")}。${winterMenuSummary}夏季另有江苏盱眙小龙虾和室外星光排挡。`,
     servesCuisine: ["融合菜", "砂锅菜", "崇礼土菜", "江苏盱眙小龙虾", "烧烤"],
-    // A selection, not a live inventory. 烧烤 is a category, not a named dish.
+    // Keep the legacy URL and the Schema.org menu on the same multilingual ordering page.
+    menu: menuUrl,
     hasMenu: {
       "@type": "Menu",
-      url: `${contentBase}articles/chongli-food-guide/#huwa-options`,
-      name: "虎娃砂锅菜·翠云山店雪季推荐菜选摘",
+      url: menuUrl,
+      name: "虎娃砂锅菜·翠云山店雪季六语菜单",
+      inLanguage: guestPages.map(([, lang]) => lang),
       description: "2026—2027雪季商家点菜建议，具体菜品以当天供应为准。",
-      hasMenuItem: [...winterMenu.traditionalItems, ...winterMenu.items.filter(name => name !== "烧烤")].map(name => {
-        const photo = winterPhotos.find(item => item.dish === name);
-        return { "@type": "MenuItem", name, ...(photo ? { image: photo.url } : {}) };
-      }),
     },
     address: {
       "@type": "PostalAddress",
