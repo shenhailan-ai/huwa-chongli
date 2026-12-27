@@ -166,5 +166,5 @@ export const guestAssets = {
   "visit/routes/04_虎娃找店_日语.jpg": "bbe588b60f128a81a99cd2e782c5e72b25aac063c79177039b43bf857331071f",
   "visit/routes/05_虎娃找店_韩语.jpg": "19311c0b820c8fcbb3ad0ea44f799c6f7c26627598f5daab8be682af844ae377",
   "visit/routes/06_虎娃找店_简中.jpg": "d0ef642594d4896412371092cc64ce046da4a1a4160d92362975578cd21ce369",
-  "visit/styles.css": "b03047076b848a454f720fb27b4f1f37f9fdcf341c0984a357eb9e1547ad6905"
+  "visit/styles.css": "ee554a304c733fcd8643a1a2a4b483b08153c4c05920f27c41672f8ce5e76bc4"
 };
