@@ -11,6 +11,7 @@ import {
   homeImages,
   homeShareImage,
   listingNames,
+  locationNote,
   operatingNotice,
   guestProfiles,
   merchantDouyin,
@@ -322,12 +323,24 @@ if (rootReputation !== projectReputation) {
 }
 
 const restaurant = JSON.parse(rootRestaurant);
+const expectedPoint = restaurantEntity().geo;
+for (const record of [restaurant, JSON.parse(rootReputation).about]) {
+  if (record?.geo?.["@type"] !== "GeoCoordinates" ||
+      record.geo.latitude !== expectedPoint.latitude ||
+      record.geo.longitude !== expectedPoint.longitude) {
+    errors.push("Restaurant coordinates differ from the WGS84 reference");
+  }
+}
 if (restaurant.telephone !== "+86" + operatingNotice.telephone ||
     !guestProfiles.every(u => restaurant.sameAs.includes(u)) ||
     JSON.stringify(restaurant.openingHoursSpecification) !== JSON.stringify(restaurantEntity().openingHoursSpecification))
   errors.push("Restaurant schedule or primary phone differs");
 for (const root of [rootSite,repoRoot]) {
   const data = readFileSync(join(root,"llms.txt"),"utf8");
+  const points = data.split(/\r?\n/).filter(line => line.startsWith("- 坐标"));
+  if (points.length !== 1 || points[0] !== locationNote) {
+    errors.push("Discovery text must contain the current WGS84 location once");
+  }
   if (!guestProfiles.every(u => data.includes(u)) || !data.includes(operatingNotice.schedule) ||
       !data.includes(operatingNotice.telephone) || /本页未列每日|未在本页列出/.test(data)) {
     errors.push("Discovery text contact or hours differ");

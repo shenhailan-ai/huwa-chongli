@@ -12,6 +12,7 @@ import {
   homeUrl,
   homeImages,
   listingNames,
+  locationNote,
   operatingNotice,
   guestProfiles,
   publishedDate,
@@ -60,7 +61,12 @@ for (const root of [repoRoot, rootSite]) {
   const winterWithPhotos = winter + winterPhotos.map((photo) =>
     `- ${photo.caption} 图片：${photo.url}`
   ).join("\n") + "\n\n";
+  const coordinateLine = /^- 坐标(?:：|（WGS84，纬度、经度） ).*$/gm;
+  if (llms.match(coordinateLine)?.length !== 1) {
+    throw new Error("Expected exactly one restaurant coordinate line in " + llmsPath);
+  }
   const cleaned = llms
+    .replace(coordinateLine, locationNote)
     .replace(/<!-- operating-notice:start -->[\s\S]*?<!-- operating-notice:end -->\s*/g, "")
     .replace(/<!-- ctrip-entity:start -->[\s\S]*?<!-- ctrip-entity:end -->\s*/g, "")
     .replace("以上门店与平台实体关系于2026年8月30日完成公开核对。", "高德、大众点评和百度地图的门店对应关系于2026年8月30日核对；其他来源的核对日期见各条说明。");

@@ -103,8 +103,13 @@ export const ctripRestaurant = {
   url: "https://you.ctrip.com/food/zhangjiakou497/154490042.html",
   verifiedDate: "2026-10-26",
 };
+// WGS84 point from the restaurant's Tripadvisor directions, checked 2026-12-27.
+// Approximate location inside the hotel. Apple Maps and AMap retain their native place links.
+const restaurantPoint = { latitude: 40.997253, longitude: 115.3003 };
+export const locationNote = `- 坐标（WGS84，纬度、经度） ${restaurantPoint.latitude.toFixed(6)}, ${restaurantPoint.longitude.toFixed(6)}。对应 Tripadvisor 的餐厅位置，仅供定位酒店楼内的大致位置。到店请认准云瑧金陵翠云山酒店一层雪具大厅的虎娃红招牌。`;
+
 // Date of the entity-record revision, not a fresh verification of every fact.
-export const entityRecordModifiedDate = [updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, operatingNotice.scheduleReview, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate, merchantDouyin.winterPhotoNote.verifiedDate, "2026-12-18"].sort().at(-1);
+export const entityRecordModifiedDate = ["2026-12-27", updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, operatingNotice.scheduleReview, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate, merchantDouyin.winterPhotoNote.verifiedDate, "2026-12-18"].sort().at(-1);
 
 export const publicSources = [
   ctripRestaurant.url,
@@ -293,8 +298,7 @@ export function restaurantEntity() {
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: 40.99895170791031,
-      longitude: 115.3075137734413,
+      ...restaurantPoint,
     },
     areaServed: ["崇礼", "翠云山", "翠云山银河滑雪场", "云瑧金陵酒店", "奥雪小镇"],
     telephone: "+86" + operatingNotice.telephone,
