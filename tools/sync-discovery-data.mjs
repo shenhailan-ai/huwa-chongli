@@ -119,8 +119,16 @@ const rootUrls = [
   ),
 ];
 
-import { guestPages } from "./visit-data.mjs";
-const guestUrls = guestPages.map(([path]) => `  <url><loc>${homeUrl}${path}</loc></url>`);
+import { guestPages, guestDishes, guestAssets, guestContentDate } from "./visit-data.mjs";
+const menuImages = guestDishes.map((_, i) => {
+  const file = "visit/img/full/dish-" + String(i + 1).padStart(2, "0") + ".jpg";
+  if (!guestAssets[file]) throw new Error("Missing approved menu image: " + file);
+  return "<image:image><image:loc>" + escapeXml(homeUrl + file) + "</image:loc></image:image>";
+}).join("");
+const guestUrls = guestPages.map(([path]) =>
+  "  <url><loc>" + escapeXml(homeUrl + path) + "</loc><lastmod>" + guestContentDate +
+    "</lastmod>" + menuImages + "</url>"
+);
 const rootSitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${[...rootUrls, ...guestUrls].join("\n")}

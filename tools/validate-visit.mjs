@@ -56,13 +56,17 @@ export function checkVisit(root, url, errors) {
     guestDishes.forEach(([name, price], i) => {
       const card = cards[i] || "";
       const number = String(i+1).padStart(2, "0");
-      const text = "¥" + price + (i === 6 ? "<small>" + unit + "</small>" : "");
+      const amount = lang === "ja" ? price + "元" : "¥" + price;
+      const text = amount + (i === 6 ? " <small>" + unit + "</small>" : "");
       test(card.includes('<strong class="dish-cn" lang="zh-Hans">' + name + "</strong>"), "dish name " + number);
       test(card.includes('<span class="dish-price">' + text + "</span>"), "dish price or unit " + number);
       test(card.includes('src="' + prefix + "img/dish-" + number + '.jpg"') &&
         card.includes('data-full="' + prefix + "img/full/dish-" + number + '.jpg"'), "wrong photo " + number);
       const cap = card.match(/data-caption="([^"]+)"/)?.[1] || "";
-      test(cap.includes(name) && cap.match(/¥([0-9]+)/)?.[1] === String(price), "enlarged view " + number);
+      const hasPrice = lang === "ja"
+        ? cap.endsWith(" (" + (i === 6 ? "1本 " : "") + amount + "・人民元)")
+        : cap.match(/¥([0-9]+)/)?.[1] === String(price);
+      test(cap.includes(name) && hasPrice, "enlarged view " + number);
     });
     test(reviewedVisitDish(file, root, html, guestDishes[14][0]), "unverified dish label");
   }

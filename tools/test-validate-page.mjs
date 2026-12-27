@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { parseSrcset, validateHomeImages, validateMerchantDouyinLinks, validatePage } from "./validate-page.mjs";
 import { guides, guideUpdatedDate, updatedDate, collectionUpdatedDate, listingNames, winterMenu, winterPhotos, homeImages, entrancePhoto, homeShareImage, operatingNotice, merchantDouyin, publicSources, restaurantEntity, reputationDataset } from "./discovery-data.mjs";
-import { guestDishes, guestPages } from "./visit-data.mjs";
+import { guestDishes, guestPages, guestAssets, guestContentDate } from "./visit-data.mjs";
 import { guideContent } from "./guide-content.mjs";
 
 const origin = "https://huwachongli.com";
@@ -607,5 +607,106 @@ test("store verification and the dated review count stay distinct on the guest p
       assert.equal(text.split("大众点评累计评价数统计截至2026年12月18日").length, 2);
       assert.doesNotMatch(text, /(门店与口碑资料|公开核对资料)更新于/);
     }
+  }
+});
+
+test("plain text prices keep the unit separate on every menu", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  for (const [path, lang, unit] of guestPages) {
+    const page = readFileSync(new URL(path + "index.html", root), "utf8");
+    const prices = [...page.matchAll(/<span class="dish-price">([^]*?)<\/span>/g)]
+      .map(m => m[1].replace(/<[^>]+>/g, "").trim());
+    assert.deepEqual(prices, guestDishes.map(([, price], i) =>
+      (lang === "ja" ? price + "元" : "¥" + price) + (i === 6 ? " " + unit : "")), path);
+  }
+});
+
+test("the map reference preserves the official phone and both sets of hours", () => {
+  const guides = ["index.html", "reputation/index.html", "articles/chongli-food-guide/index.html",
+    "articles/jinling-hotel-nearby-food/index.html"];
+  for (const path of guides) {
+    const html = readFileSync(new URL("../" + path, import.meta.url), "utf8");
+    assert.match(html, /电话和雪季营业时间请看本页。/);
+    assert.ok(html.includes('href="tel:+8615030388685"'));
+    assert.match(html, /11:00–22:00/);
+    assert.match(html, /11:00–次日 00:00/);
+  }
+});
+
+test("summer crayfish is seasonal and separate from the general cuisine list", () => {
+  const entity = restaurantEntity();
+  assert.ok(entity.servesCuisine.includes("砂锅菜"));
+  assert.ok(!entity.servesCuisine.some(name => name.includes("小龙虾")));
+  assert.match(entity.description, /夏季另有江苏盱眙小龙虾/);
+});
+
+test("Japanese prices use yuan and both skewer captions state one unit", () => {
+  const root = new URL("../../shenhailan-ai.github.io/visit/", import.meta.url);
+  const ja = readFileSync(new URL("ja/index.html", root), "utf8");
+  assert.doesNotMatch(ja, /¥|円/);
+  assert.equal(ja.match(/元・人民元\)/g)?.length, 16);
+  assert.ok(ja.includes("羊肉の串焼き (1本 6元・人民元)"));
+  const hk = readFileSync(new URL("zh-hk/index.html", root), "utf8");
+  assert.ok(hk.includes("烤羊肉串 (每串 ¥6)"));
+  assert.doesNotMatch(hk, /\/每串/);
+});
+
+test("the address, AMap search term and exact branch name remain in Chinese", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  for (const [path, lang] of guestPages) {
+    const html = readFileSync(new URL(path + "index.html", root), "utf8");
+    assert.match(html, /<div class="address-cn" translate="no" lang="zh-Hans"><strong>虎娃砂锅菜/);
+    assert.match(html, /<span class="amap-kw-text" translate="no" lang="zh-Han[st]">虎娃(?: 崇礼|砂鍋菜 崇禮)<\/span>/);
+    assert.match(html, /<strong lang="zh-Hans" translate="no" style="white-space:nowrap">崇礼翠云山店<\/strong>/);
+    if (lang === "en") {
+      assert.ok(html.includes("From the hotel’s main entrance"));
+      assert.equal(html.split("allergies or foods you avoid").length, 3);
+    }
+    if (lang === "ms") assert.equal(html.split("alahan atau pantang makanan").length, 3);
+  }
+});
+
+test("the two characters of Huwa stay together in all six routes", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  for (const [path] of guestPages) {
+    const html = readFileSync(new URL(path + "index.html", root), "utf8");
+    const shop = '<bdi lang="zh-Hans" translate="no" style="white-space:nowrap">虎娃</bdi>';
+    assert.equal(html.split(shop).length, 3);
+  }
+});
+
+test("each guest sitemap entry contains the 15 approved, linked full-size menu photos", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const xml = readFileSync(new URL("sitemap.xml", root), "utf8");
+  const records = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1]);
+  assert.equal(records.length, 16);
+  assert.equal(guestContentDate, "2026-12-27");
+  for (const [path] of guestPages) {
+    const html = readFileSync(new URL(path + "index.html", root), "utf8");
+    const entry = records.filter(r => r.startsWith("<loc>" + origin + "/" + path + "</loc>"));
+    assert.equal(entry.length, 1);
+    assert.ok(entry[0].includes("<lastmod>" + guestContentDate + "</lastmod>"));
+    assert.ok(!entry[0].includes("<image:title>"));
+    const urls = [...entry[0].matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m => m[1]);
+    const menu = [...html.matchAll(/<figure class="dish-item">[\s\S]*?data-full="([^"]+)"/g)]
+      .map(m => new URL(m[1], origin + "/" + path).href);
+    assert.equal(guestDishes.length, 15);
+    assert.equal(new Set(urls).size, guestDishes.length);
+    assert.deepEqual(urls, menu);
+    for (const url of urls) {
+      const key = new URL(url).pathname.slice(1);
+      assert.match(key, /^visit\/img\/full\/dish-\d{2}\.jpg$/);
+      assert.equal(createHash("sha256").update(readFileSync(new URL(key, root))).digest("hex"), guestAssets[key]);
+    }
+  }
+});
+
+test("legacy image URLs return the approved indoor sign and this season's mapo tofu", () => {
+  for (const [asset, expected] of [
+    ["huwa-entrance-wide.jpg", "8c806289184513224be2a2e93fdfd9d041e9b955f312ff6494b97bc1282dd69c"],
+    ["huwa-sandpot-mapo-tofu.jpg", guestAssets["visit/img/full/dish-14.jpg"]],
+  ]) {
+    const data = readFileSync(new URL("../assets/images/" + asset, import.meta.url));
+    assert.equal(createHash("sha256").update(data).digest("hex"), expected);
   }
 });

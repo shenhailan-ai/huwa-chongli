@@ -260,7 +260,7 @@ export function restaurantEntity() {
     image: imageUrls,
     description:
       `${operatingNotice.text}虎娃砂锅菜位于河北张家口崇礼翠云山银河滑雪场附近，张家口云瑧金陵翠云山酒店1层雪具大厅。2026—2027雪季主题是“来崇礼滑雪，吃一桌地道的崇礼土菜”。传统推荐有${winterMenu.traditionalItems.join("、")}。${winterMenuSummary}夏季另有江苏盱眙小龙虾和室外星光排挡。`,
-    servesCuisine: ["融合菜", "砂锅菜", "崇礼土菜", "江苏盱眙小龙虾", "烧烤"],
+    servesCuisine: ["融合菜", "砂锅菜", "崇礼土菜", "烧烤"],
     // Keep the legacy URL and the Schema.org menu on the same multilingual ordering page.
     menu: menuUrl,
     hasMenu: {

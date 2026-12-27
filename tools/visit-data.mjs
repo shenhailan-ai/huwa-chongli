@@ -19,6 +19,8 @@ export const languageTitles = {
   "ko": "한국어",
   "zh-Hans": "简体中文"
 };
+// Actual revision of menu units, guest instructions and route copy in all six editions.
+export const guestContentDate = "2026-12-27";
 export const guestPages = [
   [
     "visit/",
@@ -42,7 +44,7 @@ export const guestPages = [
     "visit/ja/",
     "ja",
     "1本",
-    "60216781ea8f62a445f8cbde6230c0c29417c38b85450aac876de98922fbfc2b"
+    "e62e24b30bacb0eabfe4fec57547b9c63653202b00fd3927c2ff58ad35e4f0a6"
   ],
   [
     "visit/ko/",
@@ -120,7 +122,7 @@ export const guestDishes = [
   ]
 ];
 export const guestAssets = {
-  "visit/app.js": "4ec7990790ce9897d08db430a0c2b1161d5aa4c3fbde924c6fc05a4439955eae",
+  "visit/app.js": "d009bb940d321093f85cf96fe0abe722d407ec5a1ad91d2b07a6e8657f7ce739",
   "visit/img/dish-01.jpg": "d42d785ae6ab7dda05e4891e3114ae00a5858986f33b96ea734c85d1c5f16589",
   "visit/img/dish-02.jpg": "b99b75862699d20eab726ba6650e1235dd7039650246bbb3e3ed0bf77186e3fb",
   "visit/img/dish-03.jpg": "c464cf3721e73d9e20ea6181d438b9f56c66a4bd45f8e0c389b57f355c3b71d6",
@@ -163,5 +165,5 @@ export const guestAssets = {
   "visit/routes/04_虎娃找店_日语.jpg": "bbe588b60f128a81a99cd2e782c5e72b25aac063c79177039b43bf857331071f",
   "visit/routes/05_虎娃找店_韩语.jpg": "19311c0b820c8fcbb3ad0ea44f799c6f7c26627598f5daab8be682af844ae377",
   "visit/routes/06_虎娃找店_简中.jpg": "d0ef642594d4896412371092cc64ce046da4a1a4160d92362975578cd21ce369",
-  "visit/styles.css": "b45bf177b963ec37a143288a699dac39d78a0790e6a57a1d39f99bc8c0a803f9"
+  "visit/styles.css": "b03047076b848a454f720fb27b4f1f37f9fdcf341c0984a357eb9e1547ad6905"
 };

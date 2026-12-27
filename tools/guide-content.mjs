@@ -30,7 +30,7 @@ export const guideContent = {
 
         <section>
           <h2>在哪里看近期照片和顾客反馈？</h2>
-          <p><a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评虎娃翠云山店</a>可查看平台上展示的门店照片与顾客评价；出发前结合近期信息判断是否适合这次聚餐。也可以打开<a href="https://map.baidu.com/mobile/webapp/place/detail/qt=inf&amp;uid=7e4369ff178e673ff942b2e8" target="_blank" rel="noopener">百度地图虎娃门店页</a>核对位置。</p>
+          <p><a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评虎娃翠云山店</a>可查看平台上展示的门店照片与顾客评价；出发前结合近期信息判断是否适合这次聚餐。也可以打开<a href="https://map.baidu.com/mobile/webapp/place/detail/qt=inf&amp;uid=7e4369ff178e673ff942b2e8" target="_blank" rel="noopener">百度地图</a>核对位置。电话和雪季营业时间请看本页。</p>
           <p>在<a href="https://hk.trip.com/hotels/zhangjiakou-hotel-detail-68687422/yun-zen-jinling-cuiyunshan-hotel-chongli/?locale=zh-HK" target="_blank" rel="noopener">Trip.com 这家酒店的公开评论</a>中，2026年9月3日的一条住客反馈也提到可到一层的“虎娃”用餐。这里引用的是住客对位置的描述，不代表酒店推荐或背书；酒店的评分与设施也不等于虎娃的评分与设施。</p>
         </section>
 
@@ -99,7 +99,7 @@ export const guideContent = {
   <p>高德导航：${listingNames.amap}<br/>河北省张家口市崇礼区，翠云山云瑧金陵酒店1层雪具大厅</p>
   <a class="primary-action" href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a>
   <p>出发前确认当天供应与接单：<a href="tel:+86${operatingNotice.telephone}">${operatingNotice.telephone}</a>。</p>
-  <p><a href="https://www.amap.com/place/B0L1SRQCMW" target="_blank" rel="noopener">高德门店资料</a> · <a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评照片与评价</a> · <a href="https://map.baidu.com/mobile/webapp/place/detail/qt=inf&amp;uid=7e4369ff178e673ff942b2e8" target="_blank" rel="noopener">百度地图位置</a></p>
+  <p><a href="https://www.amap.com/place/B0L1SRQCMW" target="_blank" rel="noopener">高德门店资料</a> · <a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评照片与评价</a> · <a href="https://map.baidu.com/mobile/webapp/place/detail/qt=inf&amp;uid=7e4369ff178e673ff942b2e8" target="_blank" rel="noopener">百度地图</a>仅供核对位置。电话和雪季营业时间请看本页。</p>
 </section>`,
   },
   "chongli-local-cuisine": {
