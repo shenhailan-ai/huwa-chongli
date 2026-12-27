@@ -123,7 +123,7 @@ export const guestDishes = [
 ];
 export const guestAssets = {
   "visit/img/huwa-chongli-share.jpg": "b658da958c4b20b97b3a85a634621aec83c079c1fac4f2f81ce3b434c7e4ee72",
-  "visit/app.js": "b3323ed75d89726e2e841b92c9048e38776320eb1f2fe1de66fe3602bb2a9160",
+  "visit/app.js": "4990287944552b88655e18ba0fc0cfe39103985061f57117879dd3b996fe8794",
   "visit/img/dish-01.jpg": "d42d785ae6ab7dda05e4891e3114ae00a5858986f33b96ea734c85d1c5f16589",
   "visit/img/dish-02.jpg": "b99b75862699d20eab726ba6650e1235dd7039650246bbb3e3ed0bf77186e3fb",
   "visit/img/dish-03.jpg": "c464cf3721e73d9e20ea6181d438b9f56c66a4bd45f8e0c389b57f355c3b71d6",
