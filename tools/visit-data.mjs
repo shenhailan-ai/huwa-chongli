@@ -20,7 +20,7 @@ export const languageTitles = {
   "zh-Hans": "简体中文"
 };
 // Actual revision of menu units, guest instructions and route copy in all six editions.
-export const guestContentDate = "2026-12-27";
+export const guestContentDate = "2026-12-28";
 export const guestPages = [
   [
     "visit/",

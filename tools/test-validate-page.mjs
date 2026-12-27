@@ -680,7 +680,7 @@ test("each guest sitemap entry contains the 15 approved, linked full-size menu p
   const xml = readFileSync(new URL("sitemap.xml", root), "utf8");
   const records = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1]);
   assert.equal(records.length, 16);
-  assert.equal(guestContentDate, "2026-12-27");
+  assert.equal(guestContentDate, "2026-12-28");
   for (const [path] of guestPages) {
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
     const entry = records.filter(r => r.startsWith("<loc>" + origin + "/" + path + "</loc>"));
@@ -708,5 +708,24 @@ test("legacy image URLs return the approved indoor sign and this season's mapo t
   ]) {
     const data = readFileSync(new URL("../assets/images/" + asset, import.meta.url));
     assert.equal(createHash("sha256").update(data).digest("hex"), expected);
+  }
+});
+
+test("the six route cards defer underground parking rules and any fees to the hotel", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const wording = {
+    "en": "For underground parking rules and any fees, check with the hotel on arrival.",
+    "zh-HK": "酒店地庫嘅泊車安排同收費，請以酒店現場指示為準。",
+    "ms": "Untuk parkir bawah tanah, sila semak peraturan dan sebarang caj di hotel.",
+    "ja": "ホテルの地下駐車場の利用条件や料金の有無は、現地でご確認ください。",
+    "ko": "호텔 지하 주차장 이용 조건과 요금 부과 여부는 현장에서 확인해 주세요.",
+    "zh-Hans": "酒店地下车库的停车安排及是否收费，以酒店现场规定为准。"
+  };
+  for (const [path, lang] of guestPages) {
+    const html = readFileSync(new URL(path + "index.html", root), "utf8");
+    const note = '<p id="parking" class="order-note parking-note">' + wording[lang] + '</p>';
+    assert.equal(html.split('id="parking"').length, 2);
+    assert.ok(html.includes('</figcaption></figure></div>' + note + '<p class="order-note">'));
+    assert.doesNotMatch(html, /free (?:off-street |street )?parking|免费停车|免費泊車|parkir percuma|駐車場無料|무료 주차/i);
   }
 });
