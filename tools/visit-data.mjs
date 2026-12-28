@@ -123,7 +123,7 @@ export const guestDishes = [
 ];
 export const guestAssets = {
   "visit/img/huwa-chongli-share.jpg": "b658da958c4b20b97b3a85a634621aec83c079c1fac4f2f81ce3b434c7e4ee72",
-  "visit/app.js": "285c2260fd3858e6bc2ce030fee1bd56d31093f6aa985cf67bb6889e5c34d8c1",
+  "visit/app.js": "d0f22b37f55737b5f06016e83369442c09bfec3be72ba67e80116ea1307813cf",
   "visit/img/dish-01.jpg": "d42d785ae6ab7dda05e4891e3114ae00a5858986f33b96ea734c85d1c5f16589",
   "visit/img/dish-02.jpg": "b99b75862699d20eab726ba6650e1235dd7039650246bbb3e3ed0bf77186e3fb",
   "visit/img/dish-03.jpg": "c464cf3721e73d9e20ea6181d438b9f56c66a4bd45f8e0c389b57f355c3b71d6",
@@ -166,5 +166,5 @@ export const guestAssets = {
   "visit/routes/04_虎娃找店_日语.jpg": "34baa2a05ce1f5b3ed22d2535565f16ca96e919d59670ebdfcbc0330176931ad",
   "visit/routes/05_虎娃找店_韩语.jpg": "19311c0b820c8fcbb3ad0ea44f799c6f7c26627598f5daab8be682af844ae377",
   "visit/routes/06_虎娃找店_简中.jpg": "d0ef642594d4896412371092cc64ce046da4a1a4160d92362975578cd21ce369",
-  "visit/styles.css": "ee554a304c733fcd8643a1a2a4b483b08153c4c05920f27c41672f8ce5e76bc4"
+  "visit/styles.css": "dc5f50cb11ff68ec6f435eeaf4ea6b51c074a2c92ecf4633c7a8297afa060302"
 };
