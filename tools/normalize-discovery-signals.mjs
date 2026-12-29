@@ -372,7 +372,7 @@ function languageMenu() {
     '<p lang="en" style="color:#392819;margin:2px 0 0;line-height:1.45;font-size:15px;text-wrap:balance"><b>Huwa Clay Pot Restaurant</b><br>1F, Ski Equipment Hall<br>Yun-Zen Jinling Cuiyunshan Hotel Chongli</p></div>';
 }
 
-function syncOperatingNotice(html, isHome = false) {
+function syncOperatingNotice(html, isHome = false, afterGuideIntro = false) {
   const margin = isHome ? "112px auto 24px" : "24px auto";
   const notice = `<aside id="operating-notice" aria-label="${isHome ? "门店电话" : operatingNotice.title}" style="box-sizing:border-box;max-width:1120px;margin:${margin};padding:${isHome ? "20px 24px" : "16px clamp(12px, 4.5vw, 24px)"};background:#fff2d8;color:#392819;border-left:4px solid #9c3328;border-radius:8px;font-size:16px;line-height:1.7">
 ${isHome ? `    <strong>电话咨询 <span lang="en">Call us</span></strong>
@@ -386,6 +386,15 @@ ${isHome ? `    <strong>电话咨询 <span lang="en">Call us</span></strong>
     </div>
     ${languageMenu()}
     </div>\n`}  </aside>`;
+  // Keep a single unchanged hours / languages panel, with a skip link above the headline.
+  if (afterGuideIntro) {
+    const beforePhoto = '<figure class="article-photo">';
+    if (!html.includes(beforePhoto)) throw new Error("Missing guide photo boundary");
+    return html.replace(/<aside id="operating-notice"[\s\S]*?<\/aside>/, "")
+      .replace(/(<div class="article-hero">\s*)<p class="eyebrow">[\s\S]*?<\/p>/,
+        '$1<p class="eyebrow"><a class="guide-hours" href="#operating-notice">营业时间 · <span lang="en">Menu &amp; directions</span> ↓</a></p>')
+      .replace(beforePhoto, () => notice + beforePhoto);
+  }
   if (html.includes('id="operating-notice"')) {
     return html.replace(/<aside id="operating-notice"[\s\S]*?<\/aside>/, notice);
   }
@@ -401,7 +410,10 @@ function normalizePage(html, { isArticle, path }) {
     html = html.replace(/<span aria-current="page">[^<]*<\/span>/, `<span aria-current="page">${guide.title}</span>`);
     const content = guideContent[guide.slug];
     if (content) {
-      html = html.replace(/<p class="article-lead">[\s\S]*?<\/p>/, `<p class="article-lead">${content.lead}</p>`);
+      html = html.replace(
+        /<p class="article-lead">[\s\S]*?<\/p>(?:\s*<nav class="guide-actions"[^>]*>[\s\S]*?<\/nav>)?/,
+        () => `<p class="article-lead">${content.lead}</p>${content.actions ? "\n        " + content.actions : ""}`,
+      );
       // The authored body includes its location/source block. Keep only the
       // generated related links so repeat builds cannot duplicate that block.
       const bodyPattern = /(<div class="article-body">)[\s\S]*?(<section class="related-articles">)/;
@@ -466,7 +478,7 @@ function normalizePage(html, { isArticle, path }) {
   html = updateVisibleGuideCards(html);
   html = enhanceAccessibility(html);
   html = normalizeVisibleDates(html, guide);
-  html = syncOperatingNotice(html);
+  html = syncOperatingNotice(html, false, Boolean(guideContent[guide?.slug]?.actions));
   html = upsertFeedLink(html);
   html = normalizeEmbeddedJsonLd(html, guide);
   html = addCollectionSchema(html, path);

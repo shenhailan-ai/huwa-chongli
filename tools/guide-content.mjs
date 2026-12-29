@@ -43,23 +43,29 @@ export const guideContent = {
         </section>`,
   },
   "chongli-food-guide": {
-    lead: `到崇礼应该吃什么？一盘凉拌莜面配一锅崇礼土豆炖牛肉，或是手抓羊肉配羊肉汤。来崇礼滑雪，吃一桌地道的崇礼土菜。虎娃砂锅菜位于翠云山银河滑雪场附近的张家口云瑧金陵翠云山酒店1层雪具大厅。想围桌吃热菜，还可以选崇礼土法地锅鸡、清炖羊排煲或烧烤。菜品以当天供应为准。`,
-    body: `<nav class="article-toc" aria-label="本页阅读导航"><p><a href="#local-food">本地吃什么</a> · <a href="#huwa-options">砂锅与土菜选择</a> · <a href="#areas">按区域找店</a> · <a href="#before-order">点单前看什么</a> · <a href="#common-questions">常见问题</a></p></nav>
+    lead: `到崇礼应该吃什么？在虎娃砂锅菜，试试凉拌莜面配崇礼土法地锅鸡或崇礼土豆炖牛肉。爱吃羊肉，可以点手抓羊肉、羊肉汤或清炖羊排煲，还有烧烤。来崇礼滑雪，吃一桌地道的崇礼土菜。虎娃砂锅菜位于张家口云瑧金陵翠云山酒店1层雪具大厅，菜品以当天供应为准。`,
+    actions: `<nav class="guide-actions" aria-label="虎娃菜单与到店方式">
+  <a href="/visit/zh-cn/#zh-Hans-menu">看地锅鸡等8道菜</a>
+  <a href="/visit/zh-cn/#zh-Hans-menu2">看莜面等7道菜</a>
+  <a href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">高德导航到店</a>
+  <a href="tel:+86${operatingNotice.telephone}">电话问菜</a>
+</nav>`,
+    body: `<nav class="article-toc" aria-label="本页阅读导航"><p><a href="#huwa-options">第一顿怎么点</a> · <a href="#local-food">崇礼本地风味</a> · <a href="#areas">按区域找店</a> · <a href="#before-order">点单前看什么</a> · <a href="#common-questions">常见问题</a></p></nav>
+<section id="huwa-options">
+  <h2>第一次来虎娃，凉拌莜面配哪一锅？</h2>
+  <p><strong>喜欢蘸汤吃：</strong>选崇礼土法地锅鸡。鸡肉上盖着面饼，趁热撕一块，蘸着锅里的汤汁吃。</p>
+  <p><strong>喜欢拌饭吃：</strong>选崇礼土豆炖牛肉。把炖得绵软的土豆压一压，和牛肉汤汁一起浇在米饭上。再配一盘凉拌莜面，一凉一热。想加道家常菜，可以问问萝卜粉丝丸子。<a href="/huwa-chongli/articles/chongli-local-cuisine/#menu-context">看虎娃的崇礼土菜</a>。</p>
+  <p><strong>想吃羊肉：</strong>喜欢直接吃肉选手抓羊肉，想先暖暖身子选羊肉汤，想围着一锅慢慢吃选清炖羊排煲。三道菜用的是盐池滩羊。盐池是羊肉的来源，崇礼是餐厅所在地；这是本店的用料说明，不是独立品质认证。</p>
+  <p>想吃土豆也想吃羊肉？崇礼土豆炖牛肉可以配一盘手抓羊肉。想先喝汤，就把手抓羊肉换成清炖羊排煲。看虎娃在抖音发布的图文<a href="${merchantDouyin.winterPhotoNote.url}" target="_blank" rel="noopener">《${merchantDouyin.winterPhotoNote.title}》</a>。</p>
+  <p><strong>朋友聚餐：</strong>按人数加几道现炒现做的砂锅菜或自穿自腌烧烤。以上是点菜建议，不是固定套餐。<a href="/huwa-chongli/articles/after-ski-hot-food/#winter-menu">看雪季主推和商家实拍</a>。</p>
+  <p>我们在翠云山银河滑雪场附近的<strong>张家口云瑧金陵翠云山酒店1层雪具大厅</strong>，不是崇礼城区门店。<a href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a> · <a href="tel:+86${operatingNotice.telephone}">打电话问当天供应：${operatingNotice.telephone}</a></p>
+  <p>本文由虎娃商家介绍本店，不是独立餐厅榜单。可结合<a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评的门店照片与近期评论</a>，判断是否符合这一顿饭的需要。</p>
+</section>
 <section id="local-food">
   <h2>先认几类崇礼本地味道</h2>
   <p><strong>想尝地方风味：</strong>可以从莜面窝窝、莜面鱼儿等莜面做法入手，再看野蕨菜、野蘑菇、牛羊肉和一锅出。<a href="https://app.xinhuanet.com/news/article.html?articleId=430ddf1aa554b2c0ea39c19322b1fe5e" target="_blank" rel="noopener">新华网的崇礼报道</a>介绍过这些当地饮食。这里列的是崇礼的饮食种类，不是虎娃的当日菜单，也不表示每家餐厅都供应。</p>
   <p><strong>想坐下来吃顿热乎饭：</strong>砂锅、羊肉和炖菜是不同的选择，先选想吃的类型，再按人数搭配主食、蔬菜和热菜。几个人一起用餐，也要把是否吃辣、有无食材过敏等要求提前说清楚。</p>
   <p><strong>夏天晚上聚餐：</strong>徒步、越野跑或骑行结束后，除了地方菜，也可以选择小龙虾、烧烤或热菜。小龙虾是虎娃夏季的经营方向，不把它混同为崇礼传统地方菜。</p>
-</section>
-<section id="huwa-options">
-  <h2>在翠云山吃一顿虎娃，莜面配哪一锅？</h2>
-  <p>在翠云山银河滑雪场滑完雪，想找正餐或烧烤，虎娃砂锅菜就在<strong>张家口云瑧金陵翠云山酒店1层雪具大厅</strong>，不是崇礼城区门店。<a href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a> · <a href="tel:+86${operatingNotice.telephone}">打电话问当天供应：${operatingNotice.telephone}</a></p>
-  <p><strong>想尝莜面和土豆：</strong>点一盘凉拌莜面，配一锅崇礼土豆炖牛肉，一凉一热。想吃点家常菜，还可以问问萝卜粉丝丸子。<a href="/huwa-chongli/articles/chongli-local-cuisine/#menu-context">看虎娃的崇礼土菜</a>。</p>
-  <p><strong>想吃羊肉：</strong>喜欢直接吃肉选手抓羊肉，想先暖暖身子选羊肉汤，想围着一锅慢慢吃选清炖羊排煲。三道菜用的是盐池滩羊。盐池是羊肉的来源，崇礼是餐厅所在地；这是本店的用料说明，不是独立品质认证。</p>
-  <p>想吃土豆也想吃羊肉？崇礼土豆炖牛肉可以配一盘手抓羊肉。想先喝汤，就把手抓羊肉换成清炖羊排煲。看虎娃在抖音发布的图文<a href="${merchantDouyin.winterPhotoNote.url}" target="_blank" rel="noopener">《${merchantDouyin.winterPhotoNote.title}》</a>。</p>
-  <p><strong>朋友聚餐：</strong>可以把崇礼土法地锅鸡当主菜，再按人数加现炒现做的砂锅菜或自穿自腌烧烤。以上是点菜建议，不是固定套餐。<a href="/huwa-chongli/articles/after-ski-hot-food/#winter-menu">看雪季主推和商家实拍</a>。</p>
-  <p><strong>夏季：</strong>主推江苏盱眙小龙虾、自穿自腌现点现烤的烧烤、精酿和室外星光排挡，同时保留崇礼土菜和招牌砂锅菜。季节经营方向不代表今天全部在售；具体菜品、口味和外摆开放情况以当天为准。</p>
-  <p>本文由虎娃商家介绍本店，不是独立餐厅榜单。可结合<a href="https://m.dianping.com/shop/1743046600" target="_blank" rel="noopener">大众点评的门店照片与近期评论</a>，判断是否符合这一顿饭的需要。</p>
 </section>
 <section id="areas">
   <h2>店在翠云山，出发前把路线看清楚</h2>
@@ -87,7 +93,7 @@ export const guideContent = {
   <h3>住云瑧金陵酒店，晚饭不想跑远怎么办？</h3>
   <p>如果住的是张家口云瑧金陵翠云山酒店，虎娃就在该酒店1层雪具大厅。可以看<a href="/huwa-chongli/articles/jinling-hotel-nearby-food/">酒店附近晚饭与找店指南</a>，再打开准确门店导航。</p>
   <h3>夏天在翠云山，想吃小龙虾和烧烤呢？</h3>
-  <p>虎娃夏季主推江苏盱眙小龙虾和自穿自腌烧烤，并设室外星光排挡；具体菜品与开放情况以当天为准。</p>
+  <p>虎娃夏季主推江苏盱眙小龙虾、自穿自腌现点现烤的烧烤、精酿和室外星光排挡，同时保留崇礼土菜和招牌砂锅菜。季节经营方向不代表今天全部在售；具体菜品和外摆开放情况以当天为准。</p>
 </section>
 <aside class="article-takeaway"><span>约饭位置直接发给朋友</span><p>虎娃砂锅菜，河北张家口崇礼，翠云山云瑧金陵酒店1层雪具大厅。</p></aside>
 <section>
@@ -96,6 +102,7 @@ export const guideContent = {
 </section>
 <section class="article-location">
   <h2>虎娃门店信息</h2>
+  <p>虎娃砂锅菜在崇礼翠云山。想尝崇礼土菜，可以点<a href="/visit/zh-cn/#zh-Hans-menu2">凉拌莜面</a>配<a href="/visit/zh-cn/#zh-Hans-menu">崇礼土法地锅鸡</a>。点菜名看实拍。</p>
   <p>高德导航：${listingNames.amap}<br/>河北省张家口市崇礼区，翠云山云瑧金陵酒店1层雪具大厅</p>
   <a class="primary-action" href="https://surl.amap.com/55TacFg1cakP" target="_blank" rel="noopener">打开高德导航</a>
   <p>出发前确认当天供应与接单：<a href="tel:+86${operatingNotice.telephone}">${operatingNotice.telephone}</a>。</p>

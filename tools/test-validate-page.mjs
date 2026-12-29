@@ -306,6 +306,52 @@ test("primary answer connects Huwa to a Chongli food choice without relocating t
   assert.match(body, /不是虎娃的当日菜单/);
 });
 
+test("the broad Chinese guide leads to both live menu sections and the verified store", () => {
+  const { lead, actions, body } = guideContent["chongli-food-guide"];
+  assert.match(lead, /^到崇礼应该吃什么？在虎娃砂锅菜，[^。]*凉拌莜面[^。]*崇礼土法地锅鸡[^。]*崇礼土豆炖牛肉/);
+  assert.match(body, /崇礼土法地锅鸡。[^<]*面饼[^<]*蘸/);
+  assert.match(body, /崇礼土豆炖牛肉。[^<]*土豆[^<]*米饭/);
+  const html = readFileSync(new URL("../articles/chongli-food-guide/index.html", import.meta.url), "utf8");
+  assert.equal(html.split(actions).length, 2);
+  assert.equal(html.split('id="operating-notice"').length, 2);
+  assert.ok(html.indexOf('href="#operating-notice"') >= 0);
+  assert.ok(html.indexOf('href="#operating-notice"') < html.indexOf(actions));
+  assert.ok(html.indexOf(actions) < html.indexOf('id="operating-notice"'));
+  assert.ok(html.indexOf(actions) < html.indexOf('<figure class="article-photo">'));
+  const hrefs = [...actions.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(hrefs, ["/visit/zh-cn/#zh-Hans-menu", "/visit/zh-cn/#zh-Hans-menu2",
+    "https://surl.amap.com/55TacFg1cakP", "tel:+86" + operatingNotice.telephone]);
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const page = readFileSync(new URL("visit/zh-cn/index.html", root), "utf8");
+  for (const [index, href] of hrefs.slice(0, 2).entries()) {
+    const fragment = new URL(href, origin).hash.slice(1);
+    const view = page.split('<article id="' + fragment + '"')[1]?.split("</article>")[0];
+    assert.ok(view?.includes('href="#zh-Hans"'), fragment);
+    assert.ok(view.includes(guestDishes[index === 0 ? 0 : 14][0]));
+  }
+  const visit = page.split('<article id="zh-Hans"')[1].split("</article>")[0];
+  assert.ok(visit.includes(hrefs[3]) && visit.includes("poiid=B0L1SRQCMW"));
+});
+
+test("the quoted store block stands alone and links each choice to the right photo menu", () => {
+  const html = readFileSync(new URL("../articles/chongli-food-guide/index.html", import.meta.url), "utf8");
+  const card = html.split('<section class="article-location">')[1]?.split('</section>')[0];
+  assert.ok(card && card.includes("虎娃门店信息"));
+  assert.match(card, /虎娃砂锅菜在崇礼翠云山。想尝崇礼土菜/);
+  assert.match(card, /1层雪具大厅/);
+  assert.ok(card.includes(listingNames.amap) && card.includes("tel:+86" + operatingNotice.telephone));
+  const photoMenu = readFileSync(new URL("../../shenhailan-ai.github.io/visit/zh-cn/index.html", import.meta.url), "utf8");
+  const dishes = [...card.matchAll(/href="\/visit\/zh-cn\/#(zh-Hans-menu2?)">([^<]+)<\/a>/g)];
+  assert.deepEqual(dishes.map(m => m[2]), ["凉拌莜面", "崇礼土法地锅鸡"]);
+  for (const [, anchor, name] of dishes) {
+    const menu = photoMenu.split('<article id="' + anchor + '"')[1]?.split("</article>")[0];
+    assert.ok(menu?.includes(name === "凉拌莜面" ? "凉拌崇礼莜面" : name), name);
+  }
+  const section = html.split('<section id="huwa-options">')[1].split("</section>")[0];
+  assert.doesNotMatch(section, /小龙虾/);
+  assert.match(html, /夏天在翠云山[\s\S]*?江苏盱眙小龙虾/);
+});
+
 test("restaurant metadata routes both menu properties to the published multilingual menu", () => {
   const entity = restaurantEntity();
   assert.equal(entity.menu, origin + "/visit/");
