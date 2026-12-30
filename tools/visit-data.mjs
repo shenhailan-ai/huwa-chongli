@@ -20,7 +20,7 @@ export const languageTitles = {
   "zh-Hans": "简体中文"
 };
 // Actual revision of menu units, guest instructions and route copy in all six editions.
-export const guestContentDate = "2026-12-28";
+export const guestContentDate = "2026-12-30";
 export const guestPages = [
   [
     "visit/",
@@ -55,7 +55,7 @@ export const guestPages = [
   [
     "visit/zh-cn/",
     "zh-Hans",
-    "串",
+    "每串",
     "ce98a2ff7111adbbcdbdafea9dbc9cd17bb746d6c9fee01660066be0c8214669"
   ]
 ];
@@ -161,7 +161,7 @@ export const guestAssets = {
   "visit/img/step-02.jpg": "803872c40ad7374dd8484920ebae5c53d2598540b8402e9ea08f08096a59da9c",
   "visit/img/step-03.jpg": "fd67afd391762006baf6f7696798acc0fc2a59520eceaaa44b9ed3120760cec1",
   "visit/routes/01_虎娃找店_英语.jpg": "ceac2b842215d39faf4f055a9608dde36ff49c4904d503ca1fb210bdcea91e7f",
-  "visit/routes/02_虎娃找店_香港繁中.jpg": "6f3c344a13bf93f543e3d666a1acaf5e5f0f0d844c97b27b5ebeeab9611ef25f",
+  "visit/routes/02_虎娃找店_香港繁中.jpg": "7055b4a18e58296eec10bd3030282a7ad5b84793f473f7f0d7ec44498e319b8a",
   "visit/routes/03_虎娃找店_马来语.jpg": "6faef3d9300ec3bcf93200f435657f3fb078508152777f70f7d52304c721568f",
   "visit/routes/04_虎娃找店_日语.jpg": "34baa2a05ce1f5b3ed22d2535565f16ca96e919d59670ebdfcbc0330176931ad",
   "visit/routes/05_虎娃找店_韩语.jpg": "19311c0b820c8fcbb3ad0ea44f799c6f7c26627598f5daab8be682af844ae377",

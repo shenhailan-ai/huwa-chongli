@@ -694,6 +694,9 @@ test("Japanese prices use yuan and both skewer captions state one unit", () => {
   assert.ok(ja.includes("羊肉の串焼き (1本 6元・人民元)"));
   const hk = readFileSync(new URL("zh-hk/index.html", root), "utf8");
   assert.ok(hk.includes("烤羊肉串 (每串 ¥6)"));
+  const cn = readFileSync(new URL("zh-cn/index.html", root), "utf8");
+  assert.ok(cn.includes("经典羊肉串 (¥6/串)"));
+  assert.ok(cn.includes("¥6 <small>每串</small>"));
   assert.doesNotMatch(hk, /\/每串/);
 });
 
@@ -726,7 +729,7 @@ test("each guest sitemap entry contains the 15 approved, linked full-size menu p
   const xml = readFileSync(new URL("sitemap.xml", root), "utf8");
   const records = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1]);
   assert.equal(records.length, 16);
-  assert.equal(guestContentDate, "2026-12-28");
+  assert.equal(guestContentDate, "2026-12-30");
   for (const [path] of guestPages) {
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
     const entry = records.filter(r => r.startsWith("<loc>" + origin + "/" + path + "</loc>"));
