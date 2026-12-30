@@ -798,8 +798,35 @@ test("the six route cards defer underground parking rules and any fees to the ho
     const sign = text => '<bdi lang="zh-Hans" translate="no" style="white-space:nowrap">' + text + '</bdi>';
     const route = up.replace(/车库出入口|1F 电梯\/滑雪大厅|虎娃/g, sign);
     const jump = '<a class="sec-link sec-link-strong" href="#parking">' + shortcut + '</a>';
+    // The active language has a label, not a link that would jump to the top.
+    const directory = new URL("https://huwachongli.com/" + path);
+    const row = html.match(/<nav class="parking-languages" aria-label="[^"]+">.*?<\/nav>/g);
+    assert.equal(row?.length, 1);
+    const [chooser] = row;
+    const choices = [...chooser.matchAll(/<(a|span) ([^>]+)>([^<]+)<\/\1>/g)];
+    assert.equal(choices.length, 6);
+    assert.equal(chooser.split("aria-current=").length, 2);
+    const codes = ["en", "zh-HK", "ms", "ja", "ko", "zh-Hans"];
+    const labels = ["EN", "繁中", "BM", "日本語", "한국어", "简中"];
+    for (const [i, [, tag, attrs, label]] of choices.entries()) {
+      const code = codes[i];
+      assert.equal(label, labels[i]);
+      assert.equal(attrs.match(/(?:^| )lang="([^"]+)"/)?.[1], code);
+      if (code === lang) {
+        assert.equal(tag, "span");
+        assert.match(attrs, /aria-current="true"/);
+        assert.doesNotMatch(attrs, /href=/);
+      } else {
+        assert.equal(tag, "a");
+        assert.equal(attrs.match(/hreflang="([^"]+)"/)?.[1], code);
+        assert.ok(attrs.match(/aria-label="([^"]+)"/)?.[1].startsWith(label));
+        const [folder] = guestPages.find(([, item]) => item === code);
+        const href = attrs.match(/href="([^"]+)"/)?.[1];
+        assert.equal(new URL(href, directory).href, "https://huwachongli.com/" + folder + "#parking");
+      }
+    }
     const note = '<div id="parking" class="parking-note" tabindex="-1">' +
-      '<div class="garage-route"><h2>' + heading + '</h2><p>' + route + '</p></div>' +
+      '<div class="garage-route"><h2>' + heading + '</h2>' + chooser + '<p>' + route + '</p></div>' +
       '<p class="order-note">' + wording[lang] + '</p></div>';
     const card = html.split('</article>')[0];
     assert.equal(html.split('id="parking"').length, 2);
