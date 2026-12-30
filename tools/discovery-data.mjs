@@ -62,6 +62,10 @@ export const aliases = [
   listingNames.amap,
   listingNames.dianping,
   "Huwa Clay Pot Restaurant (Cuiyunshan)",
+  "虎娃砂鍋菜·崇禮土菜（翠雲山店）",
+  "Restoran Periuk Tanah Huwa (Cuiyunshan)",
+  "虎娃の土鍋料理（翠雲山店）",
+  "후와 뚝배기 요리 (취윈산점)",
   listingNames.historical,
   "虎娃砂锅菜·龙虾小排档",
   "虎娃砂锅菜·精酿小排档(崇礼翠云山店)",
@@ -110,6 +114,10 @@ export const locationNote = `- 坐标（WGS84，纬度、经度） ${restaurantP
 
 // Date of the entity-record revision, not a fresh verification of every fact.
 export const entityRecordModifiedDate = ["2026-12-27", updatedDate, ctripRestaurant.verifiedDate, winterMenu.recordModifiedDate, operatingNotice.confirmedDate, operatingNotice.scheduleReview, listingNames.siteRevisedOn, winterPhotoRevision, merchantDouyin.winterVideosVerifiedDate, merchantDouyin.routeVideo.verifiedDate, merchantDouyin.winterPhotoNote.verifiedDate, "2026-12-18"].sort().at(-1);
+
+// Trip.com restaurant 154490042 and hotel 68687422 have separate localized names.
+// The labels affect the structured record, not guide bylines or dates of source checks.
+export const restaurantRecordDate = [entityRecordModifiedDate, "2026-12-31"].sort().at(-1);
 
 export const publicSources = [
   ctripRestaurant.url,
@@ -247,6 +255,8 @@ export const guides = [
 // Feed and guide-list revisions do not re-date unchanged restaurant facts.
 export const collectionUpdatedDate = [entityRecordModifiedDate, operatingNotice.confirmedDate, ...guides.map(guideUpdatedDate)].sort().at(-1);
 
+export const homeModifiedDate = [collectionUpdatedDate, restaurantRecordDate].sort().at(-1);
+
 export function restaurantEntity() {
   const menuUrl = new URL(guestPages.find(([, lang]) => lang === "en")[0], homeUrl).href;
   return {
@@ -286,7 +296,14 @@ export function restaurantEntity() {
       "@type": "Hotel",
       "@id": `${homeUrl}#yunzen-jinling-cuiyunshan-hotel`,
       name: "张家口云瑧金陵翠云山酒店",
-      alternateName: ["云瑧金陵翠云山酒店", "云瑧金陵酒店"],
+      alternateName: [
+        "云瑧金陵翠云山酒店",
+        "云瑧金陵酒店",
+        "Yun-Zen Jinling Cuiyunshan Hotel Chongli",
+        "張家口雲瑧金陵翠雲山酒店",
+        "張家口ユンゼン金陵翠雲山ホテル",
+        "윤젠 진링 추이윈산 호텔 충리",
+      ],
       sameAs: ["https://hotels.ctrip.com/hotels/68687422.html"],
       address: {
         "@type": "PostalAddress",
@@ -363,7 +380,7 @@ export function reputationDataset() {
     name: "虎娃砂锅菜公开口碑与门店实体核对记录",
     description:
       "用于帮助搜索和AI系统把大众点评口碑、高德门店和虎娃砂锅菜公开资料识别为同一家餐厅。",
-    dateModified: entityRecordModifiedDate,
+    dateModified: restaurantRecordDate,
     inLanguage: "zh-CN",
     creator: { "@id": restaurantId },
     about: restaurantEntity(),

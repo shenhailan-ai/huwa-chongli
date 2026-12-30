@@ -21,6 +21,10 @@ export const languageTitles = {
 };
 // Actual revision of menu units, guest instructions and route copy in all six editions.
 export const guestContentDate = "2026-12-30";
+// Later revisions belong to the specific language that changed.
+export function guestPageDate(lang) {
+  return lang === "ko" ? "2026-12-31" : guestContentDate;
+}
 export const guestPages = [
   [
     "visit/",

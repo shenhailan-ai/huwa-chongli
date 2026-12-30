@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   contentBase,
   collectionUpdatedDate,
+  homeModifiedDate,
   entityRecordModifiedDate,
   shortName,
   guides,
@@ -99,7 +100,7 @@ function normalizeJsonLd(value, guide) {
 
   if (value["@type"] === "WebPage") {
     if (value.url === homeUrl) value.description = "虎娃砂锅菜位于河北张家口崇礼，翠云山云瑧金陵酒店1层雪具大厅。";
-    value.dateModified = value.url === homeUrl ? collectionUpdatedDate
+    value.dateModified = value.url === homeUrl ? homeModifiedDate
       : value["@id"] === `${contentBase}reputation/#webpage` ? entityRecordModifiedDate : updatedDate;
     if (value.about) value.about = { "@id": restaurantId };
     value.isPartOf = { "@id": `${homeUrl}#website` };

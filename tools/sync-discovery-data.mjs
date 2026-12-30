@@ -6,6 +6,7 @@ import {
   ctripRestaurant,
   entityRecordModifiedDate,
   collectionUpdatedDate,
+  homeModifiedDate,
   formatRfcDate,
   guides,
   guideUpdatedDate,
@@ -113,7 +114,7 @@ function imageEntry(image, title) {
 }
 
 const rootUrls = [
-  `  <url><loc>${homeUrl}</loc><lastmod>${collectionUpdatedDate}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>${homeImages
+  `  <url><loc>${homeUrl}</loc><lastmod>${homeModifiedDate}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority>${homeImages
     .map((image) => imageEntry(image.url, image.alt))
     .join("")}</url>`,
   `  <url><loc>${contentBase}</loc><lastmod>${collectionUpdatedDate}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
@@ -125,14 +126,14 @@ const rootUrls = [
   ),
 ];
 
-import { guestPages, guestDishes, guestAssets, guestContentDate } from "./visit-data.mjs";
+import { guestPages, guestDishes, guestAssets, guestPageDate } from "./visit-data.mjs";
 const menuImages = guestDishes.map((_, i) => {
   const file = "visit/img/full/dish-" + String(i + 1).padStart(2, "0") + ".jpg";
   if (!guestAssets[file]) throw new Error("Missing approved menu image: " + file);
   return "<image:image><image:loc>" + escapeXml(homeUrl + file) + "</image:loc></image:image>";
 }).join("");
-const guestUrls = guestPages.map(([path]) =>
-  "  <url><loc>" + escapeXml(homeUrl + path) + "</loc><lastmod>" + guestContentDate +
+const guestUrls = guestPages.map(([path, lang]) =>
+  "  <url><loc>" + escapeXml(homeUrl + path) + "</loc><lastmod>" + guestPageDate(lang) +
     "</lastmod>" + menuImages + "</url>"
 );
 const rootSitemap = `<?xml version="1.0" encoding="UTF-8"?>

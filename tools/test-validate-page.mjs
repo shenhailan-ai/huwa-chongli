@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { parseSrcset, validateHomeImages, validateMerchantDouyinLinks, validatePage } from "./validate-page.mjs";
 import { guides, guideUpdatedDate, updatedDate, collectionUpdatedDate, listingNames, winterMenu, winterPhotos, homeImages, entrancePhoto, homeShareImage, operatingNotice, merchantDouyin, publicSources, restaurantEntity, reputationDataset } from "./discovery-data.mjs";
-import { guestDishes, guestPages, guestAssets, guestContentDate } from "./visit-data.mjs";
+import { guestDishes, guestPages, guestAssets, guestContentDate, guestPageDate } from "./visit-data.mjs";
 import { guideContent } from "./guide-content.mjs";
 
 const origin = "https://huwachongli.com";
@@ -744,11 +744,13 @@ test("each guest sitemap entry contains the 15 approved, linked full-size menu p
   const records = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1]);
   assert.equal(records.length, 16);
   assert.equal(guestContentDate, "2026-12-30");
-  for (const [path] of guestPages) {
+  for (const [path, lang] of guestPages) {
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
     const entry = records.filter(r => r.startsWith("<loc>" + origin + "/" + path + "</loc>"));
     assert.equal(entry.length, 1);
-    assert.ok(entry[0].includes("<lastmod>" + guestContentDate + "</lastmod>"));
+    const modified = lang === "ko" ? "2026-12-31" : "2026-12-30";
+    assert.equal(guestPageDate(lang), modified);
+    assert.ok(entry[0].includes("<lastmod>" + modified + "</lastmod>"));
     assert.ok(!entry[0].includes("<image:title>"));
     const urls = [...entry[0].matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(m => m[1]);
     const menu = [...html.matchAll(/<figure class="dish-item">[\s\S]*?data-full="([^"]+)"/g)]
@@ -838,4 +840,46 @@ test("the six route cards defer underground parking rules and any fees to the ho
     assert.equal(card.match(/<a [^>]*download="[^"]+">([^<]+)<\/a>/)?.[1], download);
     assert.doesNotMatch(html, /free (?:off-street |street )?parking|免费停车|免費泊車|parkir percuma|駐車場無料|무료 주차/i);
   }
+});
+
+test("localized restaurant names and hotel names identify different places", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const place = restaurantEntity();
+  const hotel = place.containedInPlace;
+  assert.equal(hotel["@id"], origin + "/#yunzen-jinling-cuiyunshan-hotel");
+  assert.equal(hotel.name, "张家口云瑧金陵翠云山酒店");
+  assert.deepEqual(hotel.sameAs, ["https://hotels.ctrip.com/hotels/68687422.html"]);
+  for (const names of [place.alternateName, hotel.alternateName]) {
+    assert.equal(new Set(names).size, names.length);
+  }
+  const hotelNames = new Set([hotel.name, ...hotel.alternateName]);
+  assert.ok(![place.name, ...place.alternateName].some(value => hotelNames.has(value)));
+  for (const [path, lang] of guestPages) {
+    if (lang === "zh-Hans") continue;
+    const page = readFileSync(new URL(path + "index.html", root), "utf8");
+    const title = page.match(/<title>([^<]+)<\/title>/)[1];
+    const name = lang === "en" ? "Huwa Clay Pot Restaurant (Cuiyunshan)" : title.split(/ [|] |｜/)[0];
+    const building = page.match(/<p class="hotel-finder"><strong>([^<]+)<\/strong>/)[1];
+    assert.ok(place.alternateName.includes(name), path + " display name");
+    assert.ok(hotel.alternateName.includes(building), path + " hotel");
+  }
+});
+
+test("Korean visitors can identify Chongli, the restaurant and the sign inside the hotel", () => {
+  const page = readFileSync(new URL("../../shenhailan-ai.github.io/visit/ko/index.html", import.meta.url), "utf8");
+  const title = page.match(/<title>([^<]+)<\/title>/)[1];
+  const description = page.match(/<meta name="description" content="([^"]+)"/)[1];
+  const location = page.match(/<p class="hotel-finder">([\s\S]*?)<\/p>/)[1];
+  const data = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const visit = data["@graph"].find(x => x["@type"] === "WebPage");
+  assert.ok(title.startsWith("후와 뚝배기 요리 (취윈산점)") && title.includes("장자커우 충리"));
+  assert.equal(visit.name, title);
+  assert.equal(visit.description, description);
+  assert.ok(page.includes('property="og:title" content="' + title + '"'));
+  assert.ok(page.includes('property="og:description" content="' + description + '"'));
+  for (const s of [location, description]) {
+    for (const term of ["장자커우시 충리구", "식당", "추이윈산 은하 스키장", "호텔 1층"]) assert.ok(s.includes(term), term);
+  }
+  assert.ok(location.includes("취윈산") && location.includes("翠云山"));
+  assert.ok(location.includes("빨간색") && location.includes(">虎娃</bdi>"));
 });

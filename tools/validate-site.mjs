@@ -6,6 +6,7 @@ import { validateHomeImages, validateMerchantDouyinLinks, validatePage } from ".
 import {
   formatRfcDate,
   collectionUpdatedDate,
+  homeModifiedDate,
   guides,
   guideUpdatedDate,
   homeImages,
@@ -193,10 +194,10 @@ function validateHtml(file, root) {
         if (Array.isArray(current)) {
           queue.push(...current);
         } else if (current && typeof current === "object") {
-          if ((current["@type"] === "CollectionPage" ||
-              (current["@type"] === "WebPage" && current.url === "https://huwachongli.com/")) &&
-              current.dateModified !== collectionUpdatedDate) {
-            errors.push(`${relative(root, file)}: page editorial date differs from collection revision`);
+          const home = current["@type"] === "WebPage" && current.url === publicHome;
+          if ((current["@type"] === "CollectionPage" && current.dateModified !== collectionUpdatedDate) ||
+              (home && current.dateModified !== homeModifiedDate)) {
+            errors.push(`${relative(root, file)}: incorrect revision date for home or collection`);
           }
           if (current["@type"] === "Restaurant" && current["@id"] !== restaurantId) {
             errors.push(
@@ -338,7 +339,19 @@ if (rootReputation !== projectReputation) {
 }
 
 const restaurant = JSON.parse(rootRestaurant);
-const expectedPoint = restaurantEntity().geo;
+const expectedRestaurant = restaurantEntity();
+const expectedPoint = expectedRestaurant.geo;
+const homeRestaurant = [...landing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  .flatMap(m => JSON.parse(m[1])["@graph"] ?? [])
+  .filter(node => node["@type"] === "Restaurant");
+if (homeRestaurant.length !== 1) errors.push("Expected one restaurant on the home page");
+for (const record of [restaurant, JSON.parse(rootReputation).about, ...homeRestaurant]) {
+  for (const key of ["@id", "name", "alternateName", "containedInPlace"]) {
+    if (JSON.stringify(record?.[key]) !== JSON.stringify(expectedRestaurant[key])) {
+      errors.push("Restaurant or hotel identity differs: " + key);
+    }
+  }
+}
 for (const record of [restaurant, JSON.parse(rootReputation).about]) {
   if (record?.geo?.["@type"] !== "GeoCoordinates" ||
       record.geo.latitude !== expectedPoint.latitude ||
