@@ -720,7 +720,8 @@ test("the two characters of Huwa stay together in all six routes", () => {
   for (const [path] of guestPages) {
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
     const shop = '<bdi lang="zh-Hans" translate="no" style="white-space:nowrap">虎娃</bdi>';
-    assert.equal(html.split(shop).length, 3);
+    assert.equal(html.split(shop).length, 4);
+    assert.equal(html.split('<div id="parking"')[0].split(shop).length, 3);
   }
 });
 
@@ -770,11 +771,31 @@ test("the six route cards defer underground parking rules and any fees to the ho
     "ko": "호텔 지하 주차장 이용 조건과 요금 부과 여부는 현장에서 확인해 주세요.",
     "zh-Hans": "酒店地下车库的停车安排及是否收费，以酒店现场规定为准。"
   };
+  const garage = {
+    "en": ["From the hotel’s underground garage", "Garage directions", "Save the main entrance route", "lift down to", "Enter the hotel’s underground garage at the red “车库出入口” sign. Once parked, follow the blue “1F 电梯/滑雪大厅” sign and take the lift up to the ski hall on Level 1. Walk straight down the corridor. Look for “虎娃” on your right."],
+    "zh-HK": ["由酒店地庫入", "地庫路線", "儲存正門路線圖", "搭升降機落到", "認住酒店紅色「车库出入口」牌入地庫。泊好車，跟藍色「1F 电梯/滑雪大厅」指示牌搭升降機上 1 樓滑雪大廳。沿走廊直行，右手邊就係「虎娃」。"],
+    "ms": ["Dari tempat letak kereta bawah tanah hotel", "Laluan dari parkir", "Simpan laluan dari pintu utama", "Turun dengan lif", "Masuk ke tempat letak kereta bawah tanah hotel melalui pintu bertanda merah “车库出入口”. Selepas meletakkan kereta, ikut papan tanda biru “1F 电梯/滑雪大厅” dan naik lif ke dewan ski di aras 1. Jalan terus di sepanjang koridor. “虎娃” di sebelah kanan."],
+    "ja": ["ホテル地下駐車場からの道順", "地下駐車場から", "正面玄関からの道順を保存", "へ下ります", "赤い「车库出入口」の看板を目印にホテルの地下駐車場へお入りください。駐車後は青い「1F 电梯/滑雪大厅」の案内に従い、エレベーターで1階のスキーホールまで上がってください。廊下をまっすぐ進むと、右手に「虎娃」があります。"],
+    "ko": ["호텔 지하 주차장에서 오시는 길", "지하 주차장 길 안내", "호텔 정문에서 오는 길 저장", "내려가세요", "빨간색 ‘车库出入口’ 표지판을 따라 호텔 지하 주차장으로 들어오세요. 주차 후 파란색 ‘1F 电梯/滑雪大厅’ 표지판을 따라 엘리베이터를 타고 1층 스키 홀로 올라오세요. 복도를 따라 쭉 걸어오시면 오른쪽에 ‘虎娃’가 보여요."],
+    "zh-Hans": ["从酒店地库到虎娃", "地库指路", "保存正门路线图", "乘电梯下到", "认准酒店红色「车库出入口」牌进地库。停好车，跟着蓝色「1F 电梯/滑雪大厅」指示牌，乘电梯上到一层滑雪大厅。沿走廊直走，右手边就是虎娃。"]
+  };
   for (const [path, lang] of guestPages) {
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
-    const note = '<p id="parking" class="order-note parking-note">' + wording[lang] + '</p>';
+    const [heading, shortcut, download, down, up] = garage[lang];
+    const sign = text => '<bdi lang="zh-Hans" translate="no" style="white-space:nowrap">' + text + '</bdi>';
+    const route = up.replace(/车库出入口|1F 电梯\/滑雪大厅|虎娃/g, sign);
+    const jump = '<a class="sec-link sec-link-strong" href="#parking">' + shortcut + '</a>';
+    const note = '<div id="parking" class="parking-note" tabindex="-1">' +
+      '<div class="garage-route"><h2>' + heading + '</h2><p>' + route + '</p></div>' +
+      '<p class="order-note">' + wording[lang] + '</p></div>';
+    const card = html.split('</article>')[0];
     assert.equal(html.split('id="parking"').length, 2);
-    assert.ok(html.includes('</figcaption></figure></div>' + note + '<p class="order-note">'));
+    assert.equal(html.split('href="#parking"').length, 2);
+    assert.ok(card.indexOf(jump) > card.indexOf('class="address-cn"'));
+    assert.ok(card.indexOf(jump) < card.indexOf('class="steps-grid"'));
+    assert.ok(card.slice(card.indexOf('class="steps-grid"'), card.indexOf(note)).includes(down));
+    assert.ok(card.includes('</figcaption></figure></div>' + note + '<p class="order-note">'));
+    assert.equal(card.match(/<a [^>]*download="[^"]+">([^<]+)<\/a>/)?.[1], download);
     assert.doesNotMatch(html, /free (?:off-street |street )?parking|免费停车|免費泊車|parkir percuma|駐車場無料|무료 주차/i);
   }
 });
