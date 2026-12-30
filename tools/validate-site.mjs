@@ -59,7 +59,10 @@ let jsonLdCount = 0;
 const bytedanceVerificationCode = "8wm3TrOHg7eUJnRcSA/f";
 const douyinPoiPropertyId = "Douyin POI";
 const douyinPoiId = "7434035410461788201";
-const rejectedDouyinVideoId = "758178025168" + "5621019";
+const retiredVideoIds = ["758178025168" + "5621019", "771171018628" + "0422690"];
+function hasRetiredVideo(source) {
+  return retiredVideoIds.some((id) => source.includes(id));
+}
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -104,6 +107,18 @@ function validateHtml(file, root) {
     errors.push(`${relative(root, file)}: retired menu claims must not reappear without new verification`);
   }
   const guide = guides.find((item) => file.endsWith(`${sep}articles${sep}${item.slug}${sep}index.html`));
+  if (guide?.slug === "chongli-food-guide") {
+    const section = html.replace(/<!--[\s\S]*?-->/g, "").match(/<section id="areas">([\s\S]*?)<\/section>/)?.[1] ?? "";
+    const route = merchantDouyin.routeVideo;
+    for (const [url, text] of [[route.url, route.linkText], ["/visit/zh-cn/#parking", "看六语地库指引"]]) {
+      const links = [...section.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)].filter(([, attrs]) =>
+        new RegExp('\\shref="' + escapeRegex(url) + '"').test(attrs)
+      );
+      if (links.length !== 1 || links[0][2] !== text || html.split('href="' + url + '"').length !== 2) {
+        errors.push(relative(root, file) + ": expected a single current driving link with its label: " + url);
+      }
+    }
+  }
   const ogImage = html.match(
     /<meta\b(?=[^>]*property="og:image")[^>]*content="([^"]*)"[^>]*>/i,
   )?.[1];
@@ -497,7 +512,7 @@ function scanRejectedDouyinSource(root, directory = root) {
     }
     if (!/\.(?:html|json|txt|md|xml)$/i.test(name)) continue;
     if (/^baidu_verify_/i.test(name) || /^[a-f0-9]{32}\.txt$/i.test(name)) continue;
-    if (readFileSync(path, "utf8").includes(rejectedDouyinVideoId)) {
+    if (hasRetiredVideo(readFileSync(path, "utf8"))) {
       errors.push(`${relative(root, path)} contains the rejected Douyin video source`);
     }
   }
@@ -505,9 +520,7 @@ function scanRejectedDouyinSource(root, directory = root) {
 scanRejectedDouyinSource(repoRoot);
 scanRejectedDouyinSource(rootSite);
 if (
-  readFileSync(join(repoRoot, "tools", "discovery-data.mjs"), "utf8").includes(
-    rejectedDouyinVideoId,
-  )
+  hasRetiredVideo(readFileSync(join(repoRoot, "tools", "discovery-data.mjs"), "utf8"))
 ) {
   errors.push("discovery-data.mjs contains the rejected Douyin video source");
 }

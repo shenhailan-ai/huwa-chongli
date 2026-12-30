@@ -90,9 +90,9 @@ export const merchantDouyin = {
     },
   ],
   routeVideo: {
-    url: "https://www.douyin.com/video/7711710186280422690",
-    linkText: "裕兴路到店路线实拍",
-    verifiedDate: "2026-12-02",
+    url: "https://www.douyin.com/video/7724641036944854291",
+    linkText: "看抖音路线实拍",
+    verifiedDate: "2026-12-30",
   },
 };
 
@@ -165,7 +165,7 @@ export const imageUrls = [...new Set([
 export const guides = [
   {
     slug: "chongli-food-guide",
-    dateModified: "2026-12-27",
+    dateModified: "2026-12-30",
     citation: [merchantDouyin.winterPhotoNote.url, merchantDouyin.routeVideo.url],
     title: "崇礼有什么好吃的？本地风味与虎娃砂锅菜就餐指南",
     description:

@@ -70,8 +70,15 @@ export const guideContent = {
 <section id="areas">
   <h2>店在翠云山，出发前把路线看清楚</h2>
   <p>崇礼餐厅分布在城区、雪场、酒店和小镇等不同区域。在翠云山银河滑雪场、奥雪小镇或云瑧金陵翠云山酒店一带活动，可以查看虎娃的就餐信息；从万龙、太舞、云顶、富龙或崇礼城区过来，先核对实际路线与饭后去向，再决定行程。</p>
-  <p>从崇礼城区开车，可先看商家发布的<a href="${merchantDouyin.routeVideo.url}" target="_blank" rel="noopener">${merchantDouyin.routeVideo.linkText}</a>：从裕兴路开到酒店地下车库，再按现场指示步行到酒店1层雪具大厅。视频仅作认路参考，雪天、夜间或高峰时段请以实时导航和现场路况为准。</p>
-  <p>在高德搜索“${listingNames.amap}”；大众点评显示为“${listingNames.dianping}”。两边都是这家店。进酒店大堂后向右走，乘电梯下到<strong>酒店1层雪具大厅</strong>。沿走廊直走，右手边的红色“虎娃”招牌就是店门。</p>
+  <p><strong>从酒店地库上楼</strong><br>从崇礼城区的裕兴路出发，往翠云山银河滑雪场方向开。到酒店看红色「车库出入口」牌。停好车，跟着蓝色「1F 电梯/滑雪大厅」指示牌，乘电梯上到一层。</p>
+  <nav class="arrival-links" aria-label="开车到店指引">
+    <a href="${merchantDouyin.routeVideo.url}" target="_blank" rel="noopener">${merchantDouyin.routeVideo.linkText}</a>
+    <a href="/visit/zh-cn/#parking">看六语地库指引</a>
+  </nav>
+  <p class="arrival-note">停车安排和收费以酒店现场规定为准。雪天、夜间或高峰时段请以实时导航和现场路况为准。</p>
+  <p><strong>从酒店正门下楼</strong><br>进大堂后向右走，乘电梯下到酒店1层雪具大厅。</p>
+  <p><strong>到一层后</strong>，沿走廊直走，右手边的红色“虎娃”招牌就是店门。</p>
+  <p>在高德搜索“${listingNames.amap}”；大众点评显示为“${listingNames.dianping}”。两边都是这家店。</p>
 </section>
 <section id="before-order">
   <h2>第一次来，点单前看这几件事</h2>

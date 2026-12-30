@@ -277,7 +277,7 @@ test("the two generic questions keep one existing primary guide and no duplicate
 
 test("only the revised guides advance their editorial dates", () => {
   assert.equal(updatedDate, "2026-09-13", "Do not relabel all site facts as newly verified");
-  assert.equal(collectionUpdatedDate, "2026-12-27", "Only the revised entrance guides advance the collection date");
+  assert.equal(collectionUpdatedDate, "2026-12-30", "The current parking video changes the guide and collection, not the base facts");
   assert.equal(listingNames.observedOn, "2026-11-12");
   const total = reputationDataset().variableMeasured.find((item) => item.name === "大众点评累计评价数量");
   assert.equal(total?.value, "3,000+条");
@@ -285,7 +285,7 @@ test("only the revised guides advance their editorial dates", () => {
   assert.equal(operatingNotice.confirmedDate, "2026-11-08");
   const dates = Object.fromEntries(guides.map((entry) => [entry.slug, guideUpdatedDate(entry)]));
   assert.deepEqual(dates, {
-    "chongli-food-guide": "2026-12-27",
+    "chongli-food-guide": "2026-12-30",
     "cuiyunshan-restaurant": "2026-11-15",
     "jinling-hotel-nearby-food": "2026-12-27",
     "after-ski-hot-food": "2026-12-13",
@@ -583,10 +583,23 @@ test("merchant route video connects the town approach to the actual first-floor 
   const restaurant = restaurantEntity();
   const primary = guides.find((entry) => entry.slug === "chongli-food-guide");
   const areas = guideContent[primary.slug].body.match(/<section id="areas">([\s\S]*?)<\/section>/)[1];
-  assert.equal(route.url, "https://www.douyin.com/video/7711710186280422690");
-  assert.equal(route.verifiedDate, "2026-12-02");
-  assert.ok(areas.includes(`商家发布的<a href="${route.url}" target="_blank" rel="noopener">${route.linkText}</a>`));
-  assert.match(areas, /从裕兴路开到酒店地下车库，再按现场指示步行到酒店1层雪具大厅/);
+  assert.equal(route.url, "https://www.douyin.com/video/7724641036944854291");
+  assert.equal(route.verifiedDate, "2026-12-30");
+  assert.ok(areas.includes(`<a href="${route.url}" target="_blank" rel="noopener">${route.linkText}</a>`));
+  assert.equal(route.linkText, "看抖音路线实拍");
+  assert.match(areas, /从崇礼城区的裕兴路出发/);
+  const output = readFileSync(new URL("../articles/chongli-food-guide/index.html", import.meta.url), "utf8");
+  const published = output.match(/<section id="areas">([\s\S]*?)<\/section>/)[1];
+  assert.equal(published, areas);
+  const fromGarage = published.match(/<p><strong>从酒店地库上楼<\/strong>(.*?)<\/p>/)[1];
+  const fromDoor = published.match(/<p><strong>从酒店正门下楼<\/strong>(.*?)<\/p>/)[1];
+  assert.match(fromGarage, /红色「车库出入口」.*蓝色「1F 电梯\/滑雪大厅」.*乘电梯上到一层/);
+  assert.equal(published.split('href="' + route.url + '"').length, 2);
+  assert.ok(published.includes('<a href="/visit/zh-cn/#parking">看六语地库指引</a>'));
+  assert.match(areas, /停车安排和收费以酒店现场规定为准/);
+  assert.match(fromDoor, /进大堂后向右走，乘电梯下到酒店1层雪具大厅/);
+  assert.match(areas, /到一层后<\/strong>，沿走廊直走，右手边的红色“虎娃”招牌就是店门/);
+  assert.doesNotMatch(areas, /免费停车|停车免费|保证有车位/);
   assert.match(areas, /雪天、夜间或高峰时段请以实时导航和现场路况为准/);
   assert.doesNotMatch(areas, /6分钟|六分钟|不堵车|好停车|营业时间|\d{1,2}:\d{2}/);
   assert.deepEqual(primary.citation, [merchantDouyin.winterPhotoNote.url, route.url]);
