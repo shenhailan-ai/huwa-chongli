@@ -748,7 +748,7 @@ test("each guest sitemap entry contains the 15 approved, linked full-size menu p
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
     const entry = records.filter(r => r.startsWith("<loc>" + origin + "/" + path + "</loc>"));
     assert.equal(entry.length, 1);
-    const modified = lang === "ko" ? "2026-12-31" : "2026-12-30";
+    const modified = ["zh-HK", "zh-Hans"].includes(lang) ? "2026-12-30" : "2026-12-31";
     assert.equal(guestPageDate(lang), modified);
     assert.ok(entry[0].includes("<lastmod>" + modified + "</lastmod>"));
     assert.ok(!entry[0].includes("<image:title>"));
@@ -882,4 +882,35 @@ test("Korean visitors can identify Chongli, the restaurant and the sign inside t
   }
   assert.ok(location.includes("취윈산") && location.includes("翠云山"));
   assert.ok(location.includes("빨간색") && location.includes(">虎娃</bdi>"));
+});
+
+test("the red restaurant sign comes before the nearby ski area, with the correct regional name", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const skiNames = {
+    en: ["Cuiyunshan Galaxy Ski Resort", "Cuiyunshan Yinhe Ski Field"],
+    ms: ["Cuiyunshan Galaxy", "Cuiyunshan Yinhe Ski Field"],
+    ja: ["翠雲山銀河スキー場", "翠雲山滑雪場"],
+    ko: ["추이윈산 은하 스키장", "취운산 은하 스키장"],
+  };
+  for (const [path, lang] of guestPages) {
+    const page = readFileSync(new URL(path + "index.html", root), "utf8");
+    const cards = [...page.matchAll(/<p class="hotel-finder">([\s\S]*?)<\/p>/g)];
+    assert.equal(cards.length, 1, path);
+    const card = cards[0][1];
+    const parts = [...card.matchAll(/<span>(.*?)<\/span>/g)].map(m => m[1]);
+    assert.equal(parts.length, skiNames[lang] ? 2 : 1, path);
+    assert.ok(parts[0].includes(">虎娃</bdi>"), path);
+    assert.doesNotMatch(card, /<a\b/i);
+    if (skiNames[lang]) {
+      const [local, regional] = skiNames[lang];
+      const note = parts[1];
+      assert.doesNotMatch(note, /[<>]/);
+      assert.ok(note.includes(local), path);
+      assert.ok(note.includes(lang === "ko" ? "트립닷컴" : "Trip.com"), path);
+      assert.equal(note.split(regional).length, 2, path);
+      assert.equal(page.split(regional).length, 2, path);
+    } else {
+      assert.ok(parts[0].includes(lang === "zh-HK" ? "翠雲山銀河滑雪場" : "翠云山银河滑雪场"), path);
+    }
+  }
 });
