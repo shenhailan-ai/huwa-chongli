@@ -30,37 +30,37 @@ export const guestPages = [
     "visit/",
     "en",
     "per skewer",
-    "4ec8fdabb9430c22acc96cce6a502b0481f068db126a91a870032c9b3315466e"
+    "fa746fac18f767fe176b7831f7def296f15ff30214c698099ade1dfe0887ff6f"
   ],
   [
     "visit/zh-hk/",
     "zh-HK",
     "每串",
-    "75a81e4e2a6366c970cf215901fca381d65c4e23ca79cd12f0223ee1a15a0787"
+    "addb7939b68d62d92ee71e5bf6b93a5d457a6f1dc3093c13ed984e055dd47130"
   ],
   [
     "visit/ms/",
     "ms",
     "secucuk",
-    "f215932052118211eff3d4b9ace3f17578dcd295c8dd9b36f8b1c7bad07d805a"
+    "565c8cee6e5876cd0fe332948469a830540b0e42f49e6825bc3683daf787f55b"
   ],
   [
     "visit/ja/",
     "ja",
     "1本",
-    "e62e24b30bacb0eabfe4fec57547b9c63653202b00fd3927c2ff58ad35e4f0a6"
+    "2bac84b99aa44bf3c304b8411e0b98c19fa141b44c9c7f8bcad7f393b70e0456"
   ],
   [
     "visit/ko/",
     "ko",
     "1꼬치",
-    "4030b52911320c0538f220c9f316cf2baebdb0725e49c039be4447a42014fbc2"
+    "fc3b2bb8633bd0e9744a62b01e4cd7a65a365c1ec213f59b748aceb08874abb5"
   ],
   [
     "visit/zh-cn/",
     "zh-Hans",
     "每串",
-    "ce98a2ff7111adbbcdbdafea9dbc9cd17bb746d6c9fee01660066be0c8214669"
+    "aa95ad9f3b833ed3306a9b4335ad7a6b424e91ebc2bad2b6bbccfefc18522c13"
   ]
 ];
 export const guestDishes = [
@@ -127,7 +127,7 @@ export const guestDishes = [
 ];
 export const guestAssets = {
   "visit/img/huwa-chongli-share.jpg": "b658da958c4b20b97b3a85a634621aec83c079c1fac4f2f81ce3b434c7e4ee72",
-  "visit/app.js": "937a3ce3f74c19b50072403075a78327e3fa6b72e28778f077a297356d1038ae",
+  "visit/app.js": "3ea3da4709a1b6522a9b54eea1b47dfbe35f10dbd83afcc0cbc6dc38ff771224",
   "visit/img/dish-01.jpg": "d42d785ae6ab7dda05e4891e3114ae00a5858986f33b96ea734c85d1c5f16589",
   "visit/img/dish-02.jpg": "b99b75862699d20eab726ba6650e1235dd7039650246bbb3e3ed0bf77186e3fb",
   "visit/img/dish-03.jpg": "c464cf3721e73d9e20ea6181d438b9f56c66a4bd45f8e0c389b57f355c3b71d6",

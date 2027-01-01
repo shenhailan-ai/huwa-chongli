@@ -669,6 +669,40 @@ test("store verification and the dated review count stay distinct on the guest p
   }
 });
 
+test("automatic translation leaves menu names, units and amounts intact without excluding directions", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  for (const [path, lang, unit] of guestPages) {
+    const page = readFileSync(new URL(path + "index.html", root), "utf8");
+    const head = '<h1 id="' + lang + '-heading" tabindex="-1" class="notranslate" translate="no">';
+    assert.ok(page.includes(head), path);
+    assert.equal(page.split('<p class="store-cn notranslate" lang="zh-Hans" translate="no">').length - 1, 3);
+    assert.equal(page.split('<div class="zone notranslate" translate="no">HUWA').length - 1, 2);
+    assert.equal(page.split('•   CNY</div>').length - 1, 2);
+    assert.ok(page.includes('<span class="hero-caption-cn notranslate" lang="zh-Hans" translate="no">' + guestDishes[0][0] + '</span>'));
+    assert.ok(page.includes('<span class="price-tag notranslate" translate="no">' + (lang === 'ja' ? '118元' : '¥118') + '</span>'));
+    const cards = [...page.matchAll(/<figure class="dish-item">[\s\S]*?<\/figure>/g)];
+    assert.equal(cards.length, guestDishes.length);
+    cards.forEach(([card], i) => {
+      const [name, price] = guestDishes[i];
+      const amount = lang === "ja" ? price + "元" : "¥" + price;
+      const tail = i === 6 ? " <small>" + unit + "</small>" : "";
+      const expected = '<div class="dish-row notranslate" translate="no"><strong class="dish-cn" lang="zh-Hans">' +
+        name + '</strong><span class="dish-price">' + amount + tail + '</span></div>';
+      assert.ok(card.includes(expected), path + " " + name);
+      assert.equal(card.includes('<span class="dish-local notranslate" translate="no">'), lang !== "zh-Hans");
+      assert.ok(card.includes('<span class="dish-detail">'));
+    });
+    assert.equal(page.split('class="hero-caption-local notranslate" translate="no"').length - 1, lang === 'zh-Hans' ? 0 : 1);
+    assert.equal((page.match(/\bnotranslate\b/g) || []).length, lang === "zh-Hans" ? 23 : 39);
+    assert.doesNotMatch(page, /<(?:html|body|main|article|header|section|figure|figcaption|dialog|nav|meta)\b[^>]*(?:notranslate|translate="no")/i);
+  }
+  const js = readFileSync(new URL("visit/app.js", root), "utf8");
+  assert.ok(js.includes('trigger.closest(".dish-item, .hero-dish")'));
+  assert.ok(js.includes('lbCap.classList.toggle("notranslate", isDish)'));
+  assert.ok(js.includes('lbCap.setAttribute("translate", "no")'));
+  assert.ok(js.includes('lbCap.removeAttribute("translate")'));
+});
+
 test("plain text prices keep the unit separate on every menu", () => {
   const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
   for (const [path, lang, unit] of guestPages) {
