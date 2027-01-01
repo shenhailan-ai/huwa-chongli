@@ -900,27 +900,60 @@ test("the six route cards defer underground parking rules and any fees to the ho
       "ko": "지하 주차장 경로 저장",
       "zh-Hans": "保存地库路线图"
     };
+    assert.equal(html.split('<script>if (location.hash === "#parking") document.documentElement.classList.add("parking-entry");</script>').length, 2);
+    const views = {
+      "en": [
+        "Main entrance",
+        "Garage route"
+      ],
+      "zh-HK": [
+        "查看正門路線",
+        "查看地庫路線"
+      ],
+      "ms": [
+        "Laluan pintu utama",
+        "Laluan dari parkir"
+      ],
+      "ja": [
+        "正面玄関から",
+        "地下駐車場から"
+      ],
+      "ko": [
+        "정문 약도",
+        "주차장 약도"
+      ],
+      "zh-Hans": [
+        "查看正门路线",
+        "查看地库路线"
+      ]
+    }[lang];
+    const pair = (label, anchor) => '<div class="secondary-links route-actions">' +
+      '<button type="button" class="route-preview" hidden disabled>' + label + '</button>' +
+      anchor + '</div>';
+    assert.equal(html.split('class="route-preview"').length, 3);
+    assert.equal(html.split('class="secondary-links route-actions"').length, 3);
     const garageFile = "Huwa-Chongli-Garage-" + lang + ".jpg";
     const src = (lang === "en" ? "" : "../") + "routes/" + garageFile;
     const save = '<a class="sec-link sec-link-strong garage-save" href="' + src +
       '" download="' + garageFile + '">' + garageLabels[lang] + '</a>';
     const note = '<div id="parking" class="parking-note" tabindex="-1">' +
       '<div class="garage-route"><h2>' + heading + '</h2>' + chooser + '<p>' + route + '</p></div>' +
-      '<p class="order-note">' + wording[lang] + '</p>' + save + '</div>';
+      '<p class="order-note">' + wording[lang] + '</p>' + pair(views[1], save) + '</div>';
     const card = html.split('</article>')[0];
     assert.equal(html.split('id="parking"').length, 2);
     assert.equal(html.split('href="#parking"').length, 2);
     assert.ok(card.indexOf(jump) > card.indexOf('class="address-cn"'));
     assert.ok(card.indexOf(jump) < card.indexOf('class="steps-grid"'));
     assert.ok(card.slice(card.indexOf('class="steps-grid"'), card.indexOf(note)).includes(down));
-    assert.ok(card.includes('</figcaption></figure></div>' + note + '<p class="order-note">'));
     const downloads = [...html.matchAll(/<a [^>]*href="([^"]+)" download="([^"]+)">([^<]+)<\/a>/g)];
     assert.equal(downloads.length, 2);
-    assert.deepEqual(downloads.map(match => match[3]), [garageLabels[lang], download]);
-    assert.equal(downloads[0][0], save);
+    assert.deepEqual(downloads.map(match => match[3]), [download, garageLabels[lang]]);
+    assert.equal(downloads[1][0], save);
+    const front = pair(views[0], downloads[0][0]);
+    assert.ok(card.includes('</figcaption></figure></div>' + front + note + '<p class="order-note">'));
     const frontFile = Object.keys(guestAssets).find(key => key.startsWith("visit/routes/0" + (codes.indexOf(lang) + 1) + "_"));
     assert.ok(frontFile);
-    for (const [index, key] of ["visit/routes/" + garageFile, frontFile].entries()) {
+    for (const [index, key] of [frontFile, "visit/routes/" + garageFile].entries()) {
       const [, href, name] = downloads[index];
       assert.equal(decodeURI(new URL(href, directory).pathname), "/" + key);
       assert.equal(name, key.split("/").at(-1));

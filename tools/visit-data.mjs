@@ -127,7 +127,7 @@ export const guestDishes = [
 ];
 export const guestAssets = {
   "visit/img/huwa-chongli-share.jpg": "b658da958c4b20b97b3a85a634621aec83c079c1fac4f2f81ce3b434c7e4ee72",
-  "visit/app.js": "7f865ed18c2d8fc353802e6377f383b3e94ee7b74d25addd668e6fdf31c8cf52",
+  "visit/app.js": "69e39b133b9e3a5a40222e32a0341c3c71410a9265f574921dddbabbecffeadf",
   "visit/img/dish-01.jpg": "d42d785ae6ab7dda05e4891e3114ae00a5858986f33b96ea734c85d1c5f16589",
   "visit/img/dish-02.jpg": "b99b75862699d20eab726ba6650e1235dd7039650246bbb3e3ed0bf77186e3fb",
   "visit/img/dish-03.jpg": "c464cf3721e73d9e20ea6181d438b9f56c66a4bd45f8e0c389b57f355c3b71d6",
@@ -176,5 +176,5 @@ export const guestAssets = {
   "visit/routes/Huwa-Chongli-Garage-ja.jpg": "4777b2ee2ad3b71a132cd9606d332693016503359f47e3af792cd842408346f5",
   "visit/routes/Huwa-Chongli-Garage-ko.jpg": "571b81200148f009bcc7c873874e6a6d2e680fc76d31f9a0a19975c623b5438a",
   "visit/routes/Huwa-Chongli-Garage-zh-Hans.jpg": "693d3d032d7c3de165d23379726580cf272a52e7accb74a43e03eed108754a81",
-  "visit/styles.css": "89d222bc314caabe87f1bf5f4cec74ff5f0c0bd088b7c48595e98f095e7b46cf"
+  "visit/styles.css": "803678a04f4b04a8f68b6b5b73135a211563192db6d2520935cc03f7e70a36cc"
 };
