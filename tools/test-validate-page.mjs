@@ -748,7 +748,7 @@ test("each guest sitemap entry contains the 15 approved, linked full-size menu p
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
     const entry = records.filter(r => r.startsWith("<loc>" + origin + "/" + path + "</loc>"));
     assert.equal(entry.length, 1);
-    const modified = ["zh-HK", "zh-Hans"].includes(lang) ? "2026-12-30" : "2026-12-31";
+    const modified = "2027-01-01";
     assert.equal(guestPageDate(lang), modified);
     assert.ok(entry[0].includes("<lastmod>" + modified + "</lastmod>"));
     assert.ok(!entry[0].includes("<image:title>"));
@@ -911,6 +911,27 @@ test("the red restaurant sign comes before the nearby ski area, with the correct
       assert.equal(page.split(regional).length, 2, path);
     } else {
       assert.ok(parts[0].includes(lang === "zh-HK" ? "翠雲山銀河滑雪場" : "翠云山银河滑雪场"), path);
+    }
+  }
+});
+
+test("both menu ranges are directly reachable after the garage directions in every language", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const labels = { en: "Menu", "zh-HK": "餐牌", ms: "Menu", ja: "料理", ko: "메뉴", "zh-Hans": "菜单" };
+  for (const [path, lang] of guestPages) {
+    const html = readFileSync(new URL(path + "index.html", root), "utf8");
+    const [visit, first, second] = [...html.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/g)].map(m => m[0]);
+    const afterParking = visit.split('<div id="parking"')[1];
+    const links = afterParking.match(/<div class="secondary-links">([\s\S]*?)<\/div>/)[1];
+    const anchors = [...links.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([^<]*)<\/a>/g)];
+    const choices = anchors.filter(m => m[1].startsWith("#") && m[1].includes("-menu"));
+    assert.deepEqual(choices, anchors.slice(0, 2), path);
+    for (const [index, target, suffix, range, count] of [[0, first, "", "1–8", 8], [1, second, "2", "9–15", 7]]) {
+      const id = lang + "-menu" + suffix;
+      assert.equal(choices[index][1], "#" + id, path);
+      assert.equal(choices[index][2], labels[lang] + " " + range + " ↓", path);
+      assert.ok(target.startsWith('<article id="' + id + '"'), path);
+      assert.equal((target.match(/<figure class="dish-item">/g) || []).length, count, path);
     }
   }
 });

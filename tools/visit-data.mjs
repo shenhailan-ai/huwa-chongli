@@ -23,7 +23,7 @@ export const languageTitles = {
 export const guestContentDate = "2026-12-30";
 // Later revisions belong to the specific language that changed.
 export function guestPageDate(lang) {
-  return ["en", "ms", "ja", "ko"].includes(lang) ? "2026-12-31" : guestContentDate;
+  return Object.hasOwn(languageTitles, lang) ? "2027-01-01" : guestContentDate;
 }
 export const guestPages = [
   [
