@@ -23,7 +23,7 @@ export const languageTitles = {
 export const guestContentDate = "2026-12-30";
 // Later revisions belong to the specific language that changed.
 export function guestPageDate(lang) {
-  return Object.hasOwn(languageTitles, lang) ? "2027-01-01" : guestContentDate;
+  return Object.hasOwn(languageTitles, lang) ? "2027-01-02" : guestContentDate;
 }
 export const guestPages = [
   [
@@ -127,7 +127,7 @@ export const guestDishes = [
 ];
 export const guestAssets = {
   "visit/img/huwa-chongli-share.jpg": "b658da958c4b20b97b3a85a634621aec83c079c1fac4f2f81ce3b434c7e4ee72",
-  "visit/app.js": "4d426b42c742ecf27ba11bb6fec0992783d3a80d2eda70b6758e8d136167a8b4",
+  "visit/app.js": "7f865ed18c2d8fc353802e6377f383b3e94ee7b74d25addd668e6fdf31c8cf52",
   "visit/img/dish-01.jpg": "d42d785ae6ab7dda05e4891e3114ae00a5858986f33b96ea734c85d1c5f16589",
   "visit/img/dish-02.jpg": "b99b75862699d20eab726ba6650e1235dd7039650246bbb3e3ed0bf77186e3fb",
   "visit/img/dish-03.jpg": "c464cf3721e73d9e20ea6181d438b9f56c66a4bd45f8e0c389b57f355c3b71d6",
@@ -170,5 +170,11 @@ export const guestAssets = {
   "visit/routes/04_虎娃找店_日语.jpg": "34baa2a05ce1f5b3ed22d2535565f16ca96e919d59670ebdfcbc0330176931ad",
   "visit/routes/05_虎娃找店_韩语.jpg": "19311c0b820c8fcbb3ad0ea44f799c6f7c26627598f5daab8be682af844ae377",
   "visit/routes/06_虎娃找店_简中.jpg": "d0ef642594d4896412371092cc64ce046da4a1a4160d92362975578cd21ce369",
-  "visit/styles.css": "43bda81cd4e6e4e49b6749f3a3fd1ca6a12dba1e964440c363175c839ca31db9"
+  "visit/routes/Huwa-Chongli-Garage-en.jpg": "162f9a9748cf04da2de89a34f1c36443a584312b34822f104cab4cbc5598fe93",
+  "visit/routes/Huwa-Chongli-Garage-zh-HK.jpg": "53ec0c16cb2738401dce0f5f5ff8e26f5676ff60e803646ea728c1052e6b4c4e",
+  "visit/routes/Huwa-Chongli-Garage-ms.jpg": "3b4ecc23402208be88b118bd03579d2a7339473e828fc7238179b4ef586781c8",
+  "visit/routes/Huwa-Chongli-Garage-ja.jpg": "4777b2ee2ad3b71a132cd9606d332693016503359f47e3af792cd842408346f5",
+  "visit/routes/Huwa-Chongli-Garage-ko.jpg": "571b81200148f009bcc7c873874e6a6d2e680fc76d31f9a0a19975c623b5438a",
+  "visit/routes/Huwa-Chongli-Garage-zh-Hans.jpg": "693d3d032d7c3de165d23379726580cf272a52e7accb74a43e03eed108754a81",
+  "visit/styles.css": "89d222bc314caabe87f1bf5f4cec74ff5f0c0bd088b7c48595e98f095e7b46cf"
 };

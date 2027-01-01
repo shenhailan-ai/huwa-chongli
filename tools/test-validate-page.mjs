@@ -813,7 +813,7 @@ test("each guest sitemap entry contains the 15 approved, linked full-size menu p
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
     const entry = records.filter(r => r.startsWith("<loc>" + origin + "/" + path + "</loc>"));
     assert.equal(entry.length, 1);
-    const modified = "2027-01-01";
+    const modified = "2027-01-02";
     assert.equal(guestPageDate(lang), modified);
     assert.ok(entry[0].includes("<lastmod>" + modified + "</lastmod>"));
     assert.ok(!entry[0].includes("<image:title>"));
@@ -892,9 +892,21 @@ test("the six route cards defer underground parking rules and any fees to the ho
         assert.equal(new URL(href, directory).href, "https://huwachongli.com/" + folder + "#parking");
       }
     }
+    const garageLabels = {
+      "en": "Save the garage route",
+      "zh-HK": "儲存地庫路線圖",
+      "ms": "Simpan laluan dari parkir bawah tanah",
+      "ja": "地下駐車場からの道順を保存",
+      "ko": "지하 주차장 경로 저장",
+      "zh-Hans": "保存地库路线图"
+    };
+    const garageFile = "Huwa-Chongli-Garage-" + lang + ".jpg";
+    const src = (lang === "en" ? "" : "../") + "routes/" + garageFile;
+    const save = '<a class="sec-link sec-link-strong garage-save" href="' + src +
+      '" download="' + garageFile + '">' + garageLabels[lang] + '</a>';
     const note = '<div id="parking" class="parking-note" tabindex="-1">' +
       '<div class="garage-route"><h2>' + heading + '</h2>' + chooser + '<p>' + route + '</p></div>' +
-      '<p class="order-note">' + wording[lang] + '</p></div>';
+      '<p class="order-note">' + wording[lang] + '</p>' + save + '</div>';
     const card = html.split('</article>')[0];
     assert.equal(html.split('id="parking"').length, 2);
     assert.equal(html.split('href="#parking"').length, 2);
@@ -902,7 +914,20 @@ test("the six route cards defer underground parking rules and any fees to the ho
     assert.ok(card.indexOf(jump) < card.indexOf('class="steps-grid"'));
     assert.ok(card.slice(card.indexOf('class="steps-grid"'), card.indexOf(note)).includes(down));
     assert.ok(card.includes('</figcaption></figure></div>' + note + '<p class="order-note">'));
-    assert.equal(card.match(/<a [^>]*download="[^"]+">([^<]+)<\/a>/)?.[1], download);
+    const downloads = [...html.matchAll(/<a [^>]*href="([^"]+)" download="([^"]+)">([^<]+)<\/a>/g)];
+    assert.equal(downloads.length, 2);
+    assert.deepEqual(downloads.map(match => match[3]), [garageLabels[lang], download]);
+    assert.equal(downloads[0][0], save);
+    const frontFile = Object.keys(guestAssets).find(key => key.startsWith("visit/routes/0" + (codes.indexOf(lang) + 1) + "_"));
+    assert.ok(frontFile);
+    for (const [index, key] of ["visit/routes/" + garageFile, frontFile].entries()) {
+      const [, href, name] = downloads[index];
+      assert.equal(decodeURI(new URL(href, directory).pathname), "/" + key);
+      assert.equal(name, key.split("/").at(-1));
+      const image = readFileSync(new URL(key, root));
+      assert.equal(createHash("sha256").update(image).digest("hex"), guestAssets[key]);
+    }
+    assert.notEqual(guestAssets["visit/routes/" + garageFile], guestAssets[frontFile]);
     assert.doesNotMatch(html, /free (?:off-street |street )?parking|免费停车|免費泊車|parkir percuma|駐車場無料|무료 주차/i);
   }
 });
