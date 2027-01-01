@@ -1,4 +1,5 @@
 import test from "node:test";
+import { checkGuestLinks } from "./validate-visit.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -1056,5 +1057,42 @@ test("both menu ranges are directly reachable after the garage directions in eve
       assert.ok(target.startsWith('<article id="' + id + '"'), path);
       assert.equal((target.match(/<figure class="dish-item">/g) || []).length, count, path);
     }
+  }
+});
+
+test("full-size links, localized menu and reviewed image order agree with each article", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  for (const [path, lang] of guestPages) {
+    const html = readFileSync(new URL(path + "index.html", root), "utf8");
+    const url = origin + "/" + path;
+    const prefix = path === "visit/" ? "" : "../";
+    const link = 'href="' + prefix + 'img/full/dish-01.jpg"';
+    const check = source => checkGuestLinks(source, lang, url);
+    assert.deepEqual(check(html), [], path);
+    // The hero repeats the first dish intentionally. It must never be skipped.
+    assert.equal(html.split(link).length, 3);
+    const label = html.match(/<a class="photo-frame"[^>]* (aria-label="[^"]+")/)[1];
+    const second = '"url":"' + url + "#" + lang + '-menu2"';
+    for (const [from, to] of [
+      [link, link.replace("01.", "04.")],
+      [link, 'href="https://example.invalid/photo.jpg"'],
+      [link, ""],
+      [link, link + ' target="_blank"'],
+      [link, link + ' href="other"'],
+      [label, ""],
+      [label, 'aria-label="Other"'],
+      ['src="' + prefix + 'img/step-03.jpg"', 'src="' + prefix + 'img/step-02.jpg"'],
+      [second, second.replace("menu2", "menu")],
+      [second, second.replace(lang + "-menu", "xx-menu")],
+      ['"@type":"MenuSection"', '"@type":"MenuItem"'],
+      ['"@type":"Menu"', '"@type":"Menu","hasMenuItem":[{}]'],
+    ]) {
+      const invalid = html.replace(from, to);
+      assert.notEqual(html, invalid);
+      assert.ok(check(invalid).length, path + " must reject " + to);
+    }
+    const broken = html.replace(link, link.replace("01.", "02."));
+    assert.ok(check(broken).length);
+    assert.deepEqual(check(broken.replace(link.replace("01.", "02."), link)), []);
   }
 });
