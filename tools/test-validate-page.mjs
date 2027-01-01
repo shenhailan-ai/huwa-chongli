@@ -693,7 +693,7 @@ test("automatic translation leaves menu names, units and amounts intact without 
       assert.ok(card.includes('<span class="dish-detail">'));
     });
     assert.equal(page.split('class="hero-caption-local notranslate" translate="no"').length - 1, lang === 'zh-Hans' ? 0 : 1);
-    assert.equal((page.match(/\bnotranslate\b/g) || []).length, lang === "zh-Hans" ? 23 : 39);
+    assert.equal((page.match(/\bnotranslate\b/g) || []).length, lang === "zh-Hans" ? 26 : 42);
     assert.doesNotMatch(page, /<(?:html|body|main|article|header|section|figure|figcaption|dialog|nav|meta)\b[^>]*(?:notranslate|translate="no")/i);
   }
   const js = readFileSync(new URL("visit/app.js", root), "utf8");
@@ -701,6 +701,37 @@ test("automatic translation leaves menu names, units and amounts intact without 
   assert.ok(js.includes('lbCap.classList.toggle("notranslate", isDish)'));
   assert.ok(js.includes('lbCap.setAttribute("translate", "no")'));
   assert.ok(js.includes('lbCap.removeAttribute("translate")'));
+});
+
+test("visitors can match the hotel and AMap while directions remain translatable", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const hotels = {
+    en: ["Yun-Zen Jinling Cuiyunshan Hotel", "1F Ski Hall", "AMap"],
+    "zh-HK": ["雲瑧金陵翠雲山酒店", "1 樓雪具大廳", "高德地圖"],
+    ms: ["Hotel Yun-Zen Jinling Cuiyunshan", "Dewan ski, tingkat 1", "AMap"],
+    ja: ["ユンゼン金陵翠雲山ホテル", "1階 スキー用具ホール", "高徳地図"],
+    ko: ["윤젠 진링 추이윈산 호텔", "1층 스키 장비 홀", "가오더 지도"],
+    "zh-Hans": ["云瑧金陵翠云山酒店", "1 层雪具大厅", "高德地图"],
+  };
+  assert.equal(guestPages.length, Object.keys(hotels).length);
+  for (const [path, lang] of guestPages) {
+    const txt = readFileSync(new URL(path + "index.html", root), "utf8");
+    const [hotel, level, amap] = hotels[lang];
+    const mark = 'class="notranslate" translate="no"';
+    const protectedName = "<span " + mark + ">" + hotel + "</span>";
+    const floor = txt.match(/<p class="floor-line">(.*?)<\/p>/)[1];
+    assert.equal(floor, lang === "ms" || lang === "en" ? level + " · " + protectedName : protectedName + " " + level, path);
+    const entry = '<p class="hotel-finder"><strong ' + mark + '>';
+    assert.ok(txt.includes(entry), path);
+    assert.ok(!txt.includes('<p class="hotel-finder" translate='), path);
+    const btn = '<a class="btn btn-primary notranslate" translate="no" href="https://www.amap.com/place/B0L1SRQCMW" target="_blank" rel="noopener noreferrer">';
+    assert.ok(txt.includes(btn + amap + " ↗</a>"), path);
+    assert.equal(txt.split(btn).length, 2);
+    assert.equal(txt.split(protectedName).length, 2);
+    assert.equal(txt.split(entry).length, 2);
+    assert.ok(txt.includes('<div class="address-cn" translate="no" lang="zh-Hans">'));
+    assert.ok(txt.includes('<button type="button" class="copy-btn js-only" data-copy-lang="' + lang + '">'));
+  }
 });
 
 test("plain text prices keep the unit separate on every menu", () => {
@@ -893,7 +924,7 @@ test("localized restaurant names and hotel names identify different places", () 
     const page = readFileSync(new URL(path + "index.html", root), "utf8");
     const title = page.match(/<title>([^<]+)<\/title>/)[1];
     const name = lang === "en" ? "Huwa Clay Pot Restaurant (Cuiyunshan)" : title.split(/ [|] |｜/)[0];
-    const building = page.match(/<p class="hotel-finder"><strong>([^<]+)<\/strong>/)[1];
+    const building = page.match(/<p class="hotel-finder"><strong class="notranslate" translate="no">([^<]+)<\/strong>/)[1];
     assert.ok(place.alternateName.includes(name), path + " display name");
     assert.ok(hotel.alternateName.includes(building), path + " hotel");
   }
