@@ -176,5 +176,5 @@ export const guestAssets = {
   "visit/routes/Huwa-Chongli-Garage-ja.jpg": "4777b2ee2ad3b71a132cd9606d332693016503359f47e3af792cd842408346f5",
   "visit/routes/Huwa-Chongli-Garage-ko.jpg": "571b81200148f009bcc7c873874e6a6d2e680fc76d31f9a0a19975c623b5438a",
   "visit/routes/Huwa-Chongli-Garage-zh-Hans.jpg": "693d3d032d7c3de165d23379726580cf272a52e7accb74a43e03eed108754a81",
-  "visit/styles.css": "ba51b1b847b4900bb2df51bbb9d9c65350f169ccb875c44a7e4a24acf459059d"
+  "visit/styles.css": "e6759c64f850b4626323f786775ce89b7ae2f7512d8138466426474d706d6fb5"
 };
