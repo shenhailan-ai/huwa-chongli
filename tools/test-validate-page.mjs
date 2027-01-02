@@ -670,7 +670,7 @@ test("store verification and the dated review count stay distinct on the guest p
   }
 });
 
-test("automatic translation leaves menu names, units and amounts intact without excluding directions", () => {
+test("automatic translation leaves language choices, menu names, units and amounts intact without excluding directions", () => {
   const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
   for (const [path, lang, unit] of guestPages) {
     const page = readFileSync(new URL(path + "index.html", root), "utf8");
@@ -694,7 +694,13 @@ test("automatic translation leaves menu names, units and amounts intact without 
       assert.ok(card.includes('<span class="dish-detail">'));
     });
     assert.equal(page.split('class="hero-caption-local notranslate" translate="no"').length - 1, lang === 'zh-Hans' ? 0 : 1);
-    assert.equal((page.match(/\bnotranslate\b/g) || []).length, lang === "zh-Hans" ? 29 : 45);
+    const languageBars = [...page.matchAll(/<nav class="(?:lang-nav|parking-languages)" aria-label="[^"]+">(.*?)<\/nav>/g)];
+    assert.equal(languageBars.length, 4);
+    for (const [, bar] of languageBars) {
+      const choices = [...bar.matchAll(/<(a|span) class="notranslate" translate="no" [^>]+>([^<]+)<\/\1>/g)];
+      assert.deepEqual(choices.map(item => item[2]), ["EN", "繁中", "BM", "日本語", "한국어", "简中"]);
+    }
+    assert.equal((page.match(/\bnotranslate\b/g) || []).length, (lang === "zh-Hans" ? 29 : 45) + 24);
     assert.doesNotMatch(page, /<(?:html|body|main|article|header|section|figure|figcaption|dialog|nav|meta)\b[^>]*(?:notranslate|translate="no")/i);
   }
   const js = readFileSync(new URL("visit/app.js", root), "utf8");
