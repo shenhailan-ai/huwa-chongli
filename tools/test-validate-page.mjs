@@ -694,7 +694,7 @@ test("automatic translation leaves menu names, units and amounts intact without 
       assert.ok(card.includes('<span class="dish-detail">'));
     });
     assert.equal(page.split('class="hero-caption-local notranslate" translate="no"').length - 1, lang === 'zh-Hans' ? 0 : 1);
-    assert.equal((page.match(/\bnotranslate\b/g) || []).length, lang === "zh-Hans" ? 26 : 42);
+    assert.equal((page.match(/\bnotranslate\b/g) || []).length, lang === "zh-Hans" ? 29 : 45);
     assert.doesNotMatch(page, /<(?:html|body|main|article|header|section|figure|figcaption|dialog|nav|meta)\b[^>]*(?:notranslate|translate="no")/i);
   }
   const js = readFileSync(new URL("visit/app.js", root), "utf8");
@@ -728,7 +728,8 @@ test("visitors can match the hotel and AMap while directions remain translatable
     const btn = '<a class="btn btn-primary notranslate" translate="no" href="https://www.amap.com/place/B0L1SRQCMW" target="_blank" rel="noopener noreferrer">';
     assert.ok(txt.includes(btn + amap + " ↗</a>"), path);
     assert.equal(txt.split(btn).length, 2);
-    assert.equal(txt.split(protectedName).length, 2);
+    // Route, garage, and both menu panels each protect the hotel name.
+    assert.equal(txt.split(protectedName).length - 1, 4);
     assert.equal(txt.split(entry).length, 2);
     assert.ok(txt.includes('<div class="address-cn" translate="no" lang="zh-Hans">'));
     assert.ok(txt.includes('<button type="button" class="copy-btn js-only" data-copy-lang="' + lang + '">'));
@@ -853,12 +854,12 @@ test("the six route cards defer underground parking rules and any fees to the ho
     "zh-Hans": "酒店地下车库的停车安排及是否收费，以酒店现场规定为准。"
   };
   const garage = {
-    "en": ["From the hotel’s underground garage", "Garage directions", "Save the main entrance route", "lift down to", "Enter the hotel’s underground garage at the red “车库出入口” sign. Once parked, follow the blue “1F 电梯/滑雪大厅” sign and take the lift up to the ski hall on Level 1. Walk straight down the corridor. Look for “虎娃” on your right."],
-    "zh-HK": ["由酒店地庫入", "地庫路線", "儲存正門路線圖", "搭升降機落到", "認住酒店紅色「车库出入口」牌入地庫。泊好車，跟藍色「1F 电梯/滑雪大厅」指示牌搭升降機上 1 樓滑雪大廳。沿走廊直行，右手邊就係「虎娃」。"],
-    "ms": ["Dari tempat letak kereta bawah tanah hotel", "Laluan dari parkir", "Simpan laluan dari pintu utama", "Turun dengan lif", "Masuk ke tempat letak kereta bawah tanah hotel melalui pintu bertanda merah “车库出入口”. Selepas meletakkan kereta, ikut papan tanda biru “1F 电梯/滑雪大厅” dan naik lif ke dewan ski di aras 1. Jalan terus di sepanjang koridor. “虎娃” di sebelah kanan."],
-    "ja": ["ホテル地下駐車場からの道順", "地下駐車場から", "正面玄関からの道順を保存", "へ下ります", "赤い「车库出入口」の看板を目印にホテルの地下駐車場へお入りください。駐車後は青い「1F 电梯/滑雪大厅」の案内に従い、エレベーターで1階のスキーホールまで上がってください。廊下をまっすぐ進むと、右手に「虎娃」があります。"],
-    "ko": ["호텔 지하 주차장에서 오시는 길", "지하 주차장 길 안내", "호텔 정문에서 오는 길 저장", "내려가세요", "빨간색 ‘车库出入口’ 표지판을 따라 호텔 지하 주차장으로 들어오세요. 주차 후 파란색 ‘1F 电梯/滑雪大厅’ 표지판을 따라 엘리베이터를 타고 1층 스키 홀로 올라오세요. 복도를 따라 쭉 걸어오시면 오른쪽에 ‘虎娃’가 보여요."],
-    "zh-Hans": ["从酒店地库到虎娃", "地库指路", "保存正门路线图", "乘电梯下到", "认准酒店红色「车库出入口」牌进地库。停好车，跟着蓝色「1F 电梯/滑雪大厅」指示牌，乘电梯上到一层滑雪大厅。沿走廊直走，右手边就是虎娃。"]
+    "en": ["From the underground garage at <span class=\"notranslate\" translate=\"no\">Yun-Zen Jinling Cuiyunshan Hotel</span>", "Garage directions", "Save the main entrance route", "lift down to", "Enter the hotel’s underground garage at the red “车库出入口” sign. Once parked, follow the blue “1F 电梯/滑雪大厅” sign and take the lift up to the ski hall on Level 1. Walk straight down the corridor. Look for “虎娃” on your right."],
+    "zh-HK": ["由<span class=\"notranslate\" translate=\"no\">雲瑧金陵翠雲山酒店</span>地庫入", "地庫路線", "儲存正門路線圖", "搭升降機落到", "認住酒店紅色「车库出入口」牌入地庫。泊好車，跟藍色「1F 电梯/滑雪大厅」指示牌搭升降機上 1 樓滑雪大廳。沿走廊直行，右手邊就係「虎娃」。"],
+    "ms": ["Dari tempat letak kereta bawah tanah <span class=\"notranslate\" translate=\"no\">Hotel Yun-Zen Jinling Cuiyunshan</span>", "Laluan dari parkir", "Simpan laluan dari pintu utama", "Turun dengan lif", "Masuk ke tempat letak kereta bawah tanah hotel melalui pintu bertanda merah “车库出入口”. Selepas meletakkan kereta, ikut papan tanda biru “1F 电梯/滑雪大厅” dan naik lif ke dewan ski di aras 1. Jalan terus di sepanjang koridor. “虎娃” di sebelah kanan."],
+    "ja": ["<span class=\"notranslate\" translate=\"no\">ユンゼン金陵翠雲山ホテル</span>の地下駐車場からの道順", "地下駐車場から", "正面玄関からの道順を保存", "へ下ります", "赤い「车库出入口」の看板を目印にホテルの地下駐車場へお入りください。駐車後は青い「1F 电梯/滑雪大厅」の案内に従い、エレベーターで1階のスキーホールまで上がってください。廊下をまっすぐ進むと、右手に「虎娃」があります。"],
+    "ko": ["<span class=\"notranslate\" translate=\"no\">윤젠 진링 추이윈산 호텔</span> 지하 주차장에서 오시는 길", "지하 주차장 길 안내", "호텔 정문에서 오는 길 저장", "내려가세요", "빨간색 ‘车库出入口’ 표지판을 따라 호텔 지하 주차장으로 들어오세요. 주차 후 파란색 ‘1F 电梯/滑雪大厅’ 표지판을 따라 엘리베이터를 타고 1층 스키 홀로 올라오세요. 복도를 따라 쭉 걸어오시면 오른쪽에 ‘虎娃’가 보여요."],
+    "zh-Hans": ["从<span class=\"notranslate\" translate=\"no\">云瑧金陵翠云山酒店</span>地库到虎娃", "地库指路", "保存正门路线图", "乘电梯下到", "认准酒店红色「车库出入口」牌进地库。停好车，跟着蓝色「1F 电梯/滑雪大厅」指示牌，乘电梯上到一层滑雪大厅。沿走廊直走，右手边就是虎娃。"]
   };
   for (const [path, lang] of guestPages) {
     const html = readFileSync(new URL(path + "index.html", root), "utf8");
@@ -901,7 +902,7 @@ test("the six route cards defer underground parking rules and any fees to the ho
       "ko": "지하 주차장 경로 저장",
       "zh-Hans": "保存地库路线图"
     };
-    assert.equal(html.split('<script>if (location.hash === "#parking") document.documentElement.classList.add("parking-entry");</script>').length, 2);
+    assert.equal(html.split('<script>if (location.hash === "#parking") document.documentElement.classList.add("parking-entry"); else if (location.hash === "#entrance") document.documentElement.classList.add("front-entry");</script>').length, 2);
     const views = {
       "en": [
         "Main entrance",
@@ -937,9 +938,21 @@ test("the six route cards defer underground parking rules and any fees to the ho
     const src = (lang === "en" ? "" : "../") + "routes/" + garageFile;
     const save = '<a class="sec-link sec-link-strong garage-save" href="' + src +
       '" download="' + garageFile + '">' + garageLabels[lang] + '</a>';
+    const returnText = {
+      "en": "Main entrance directions",
+      "zh-HK": "由酒店正門入",
+      "ms": "Laluan dari pintu utama",
+      "ja": "ホテル正面玄関からの道順",
+      "ko": "호텔 정문에서 오시는 길",
+      "zh-Hans": "从酒店正门到虎娃"
+    }[lang];
+    const back = '<a class="sec-link sec-link-strong entrance-return" href="#entrance">' + returnText + '</a>';
+    assert.ok(html.includes('<h2 id="entrance" tabindex="-1">'), path);
+    assert.equal(html.split('id="entrance"').length - 1, 1);
+    assert.equal(html.split('href="#entrance"').length - 1, 1);
     const note = '<div id="parking" class="parking-note" tabindex="-1">' +
       '<div class="garage-route"><h2>' + heading + '</h2>' + chooser + '<p>' + route + '</p></div>' +
-      '<p class="order-note">' + wording[lang] + '</p>' + pair(views[1], save) + '</div>';
+      '<p class="order-note">' + wording[lang] + '</p>' + pair(views[1], save) + back + '</div>';
     const card = html.split('</article>')[0];
     assert.equal(html.split('id="parking"').length, 2);
     assert.equal(html.split('href="#parking"').length, 2);
@@ -1094,5 +1107,38 @@ test("full-size links, localized menu and reviewed image order agree with each a
     const broken = html.replace(link, link.replace("01.", "02."));
     assert.ok(check(broken).length);
     assert.deepEqual(check(broken.replace(link.replace("01.", "02."), link)), []);
+  }
+});
+
+test("a direct menu shows the same hotel floor, availability and allergy information", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const text = {
+      "en": "Ask what’s available today.",
+      "ms": "Tanya staf tentang hidangan yang tersedia hari ini.",
+      "ja": "当日の品ぞろえはスタッフまで。",
+      "ko": "당일 주문 가능한 메뉴는 직원에게 문의해 주세요.",
+      "zh-HK": "菜式以當日供應為準。",
+      "zh-Hans": "菜品以当天供应为准。"
+  };
+  for (const [path, lang] of guestPages) {
+    const html = readFileSync(new URL(path + "index.html", root), "utf8");
+    const [directions, ...menus] = html.split('</article>').slice(0, 3);
+    const level = directions.match(/<p class="floor-line">.*?<\/p>/)?.[0];
+    assert.ok(level, path);
+    const hotel = level.match(/<span class="notranslate" translate="no">[^<]+<\/span>/)?.[0];
+    assert.ok(hotel && directions.includes(text[lang]), path);
+    const heading = directions.match(/<div class="garage-route"><h2>(.*?)<\/h2>/)?.[1];
+    assert.ok(heading?.includes(hotel), path);
+    assert.equal(menus.length, 2);
+    for (const menu of menus) {
+      const head = menu.match(/<header class="menu-head">(.*?)<\/header>/)?.[1];
+      assert.ok(head?.includes(level), path);
+      const notes = menu.match(/<p class="allergy-note">([^<]+)<\/p>/)?.[1];
+      assert.ok(notes?.endsWith(text[lang]) && notes.length > text[lang].length, path);
+    }
+    if (lang === "ko") {
+      const serving = "몇 분이 나눠 드시기 좋은지는 직원에게 물어보세요.";
+      assert.equal(menus[1].split(serving).length - 1, 2);
+    }
   }
 });
