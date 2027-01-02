@@ -251,15 +251,26 @@ export function validateHomeImages({ html, pageUrl, homeImages, homeShareImage, 
   const errors = [];
   const elements = tags(html.replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ""));
-  const metadata = new Map(elements.filter(({ name }) => name === "meta")
-    .map(({ attrs }) => [attrs.property ?? attrs.name, attrs.content]));
+  const metadata = new Map();
+  const previewKeys = new Set([
+    "og:image", "og:image:width", "og:image:height", "og:image:alt",
+    "twitter:image", "twitter:image:alt",
+  ]);
+  for (const { name, attrs } of elements) {
+    if (name !== "meta") continue;
+    const key = attrs.property ?? attrs.name;
+    if (!previewKeys.has(key)) continue;
+    if (metadata.has(key)) errors.push("duplicate homepage share field: " + key);
+    metadata.set(key, attrs.content);
+  }
   if (metadata.get("og:image") !== homeShareImage.url ||
       metadata.get("twitter:image") !== homeShareImage.url) {
     errors.push("homepage OG/Twitter image differs from homeShareImage");
   }
   if (metadata.get("og:image:width") !== String(homeShareImage.width) ||
       metadata.get("og:image:height") !== String(homeShareImage.height) ||
-      metadata.get("og:image:alt") !== homeShareImage.alt) {
+      metadata.get("og:image:alt") !== homeShareImage.alt ||
+      metadata.get("twitter:image:alt") !== homeShareImage.alt) {
     errors.push("homepage share image dimensions/alt differ from homeShareImage");
   }
   const visibleImages = new Set();

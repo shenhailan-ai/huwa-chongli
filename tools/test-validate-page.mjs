@@ -192,8 +192,12 @@ test("two entrance guides use the in-hotel red sign and a landscape share image"
     const entry = guides.find((item) => item.slug === slug);
     assert.equal(entry.imageCaption, entranceCaption, slug);
     assert.equal(entry.entrancePhoto, entrancePhoto);
-    assert.equal(entry.image, homeShareImage.url);
-    assert.equal(entry.imageAlt, homeShareImage.alt);
+    const interior = homeImages.find(({ file }) => file === "huwa-interior-wide.jpg");
+    assert.equal(entry.image, interior.url);
+    assert.equal(entry.imageAlt, interior.alt);
+    assert.equal(entry.imageWidth, interior.width);
+    assert.equal(entry.imageHeight, interior.height);
+    assert.notEqual(entry.image, homeShareImage.url);
     assert.ok(!entry.imageAlt.includes("报价"), "Keep the descriptive alt separate from the caption");
   }
 });
@@ -228,6 +232,7 @@ function homeFixture() {
       '<meta property="og:image:width" content="1200">' +
       '<meta property="og:image:height" content="800">' +
       '<meta property="og:image:alt" content="真实砂锅">' +
+      '<meta name="twitter:image:alt" content="真实砂锅">' +
       '<img src="/huwa-chongli/assets/images/food.jpg">',
     sitemap: '<urlset><url><loc>' + origin + '/</loc><image:image><image:loc>' +
       image + '</image:loc></image:image></url></urlset>',
@@ -236,6 +241,47 @@ function homeFixture() {
 
 test("homepage metadata and image sitemap match actual page imagery", () => {
   assert.deepEqual(validateHomeImages(homeFixture()), []);
+});
+
+test("the homepage and all six winter menus preview the same reviewed chicken artwork", () => {
+  const root = new URL("../../shenhailan-ai.github.io/", import.meta.url);
+  const file = "visit/img/huwa-chongli-share.jpg";
+  const url = new URL(file, origin).href;
+  assert.deepEqual(homeShareImage, { url, width: 1200, height: 900, alt: "崇礼土法地锅鸡" });
+  const bytes = readFileSync(new URL(file, root));
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), guestAssets[file]);
+  assert.equal(guestPages.length, 6);
+  for (const [path, lang] of [["", "zh-CN"], ...guestPages]) {
+    const html = readFileSync(new URL(path + "index.html", root), "utf8");
+    for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+      assert.ok(html.includes(tag + ' content="' + url + '"'), lang + " share image");
+    }
+    assert.ok(html.includes('property="og:image:width" content="1200"'), lang + " width");
+    assert.ok(html.includes('property="og:image:height" content="900"'), lang + " height");
+  }
+});
+
+test("keep both preview descriptions current and reject conflicting earlier tags", () => {
+  const input = homeFixture();
+  const alt = '<meta name="twitter:image:alt" content="真实砂锅">';
+  for (const replacement of ["", alt.replace("真实砂锅", "堂食环境")]) {
+    const html = input.html.replace(alt, replacement);
+    hasError(validateHomeImages({ ...input, html }), /dimensions\/alt differ/);
+  }
+  const stale = '<meta property="og:image" content="' + smallImage + '">';
+  hasError(validateHomeImages({ ...input, html: stale + input.html }), /duplicate homepage share field/);
+  const comment = "<!--" + stale + "-->";
+  assert.deepEqual(validateHomeImages({ ...input, html: comment + input.html }), []);
+});
+
+test("preserve the photos on the page when only the shared thumbnail changes", () => {
+  const input = homeFixture();
+  const next = { ...input, homeShareImage };
+  hasError(validateHomeImages(next), /OG\/Twitter image differs/);
+  next.html = input.html.replaceAll(image, homeShareImage.url).replace('content="800"', 'content="900"')
+    .replaceAll("真实砂锅", homeShareImage.alt);
+  assert.deepEqual(validateHomeImages(next), []);
+  hasError(validateHomeImages({ ...next, html: next.html.replace("<img ", "<aside ") }), /not rendered/);
 });
 
 test("stale homepage share image or dimensions fail", () => {

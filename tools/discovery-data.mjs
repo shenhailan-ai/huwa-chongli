@@ -160,7 +160,12 @@ export const homeImages = [
   { file: "huwa-hero-crayfish-hd.jpg", width: 2400, height: 1800, alt: "虎娃夏季江苏盱眙小龙虾实拍" },
   { file: "huwa-grilled-skewers-premium.jpg", width: 1800, height: 1200, alt: "虎娃自穿自腌烧烤实拍" },
 ].map((image) => ({ ...image, url: `${imageBase}${image.file}` }));
-export const homeShareImage = homeImages.find((image) => image.file === "huwa-interior-wide.jpg");
+// Share the same winter artwork as the guest menu. Keep the room photo for directions.
+export const homeShareImage = {
+  url: new URL("visit/img/huwa-chongli-share.jpg", homeUrl).href,
+  width: 1200, height: 900, alt: "崇礼土法地锅鸡",
+};
+const directionsImage = homeImages.find((image) => image.file === "huwa-interior-wide.jpg");
 export const imageUrls = [...new Set([
   ...homeImages.map((image) => image.url),
   `${imageBase}huwa-xuyi-crayfish-four-flavors.jpg`,
@@ -178,11 +183,11 @@ export const guides = [
     title: "崇礼有什么好吃的？本地风味与虎娃砂锅菜就餐指南",
     description:
       "到崇礼应该吃什么？虎娃砂锅菜推荐凉拌莜面配崇礼土豆炖牛肉，或手抓羊肉、羊肉汤、崇礼土法地锅鸡。店在翠云山银河滑雪场附近，张家口云瑧金陵翠云山酒店1层雪具大厅。附点菜建议、城区到店实拍、电话和导航。",
-    image: homeShareImage.url,
+    image: directionsImage.url,
     entrancePhoto,
-    imageWidth: 2400,
-    imageHeight: 1350,
-    imageAlt: homeShareImage.alt,
+    imageWidth: directionsImage.width,
+    imageHeight: directionsImage.height,
+    imageAlt: directionsImage.alt,
     imageCaption: "到酒店一层雪具大厅，沿走廊直走，右手边就是虎娃的红招牌。",
     related: ["after-ski-hot-food", "cuiyunshan-restaurant", "jinling-hotel-nearby-food"],
   },
@@ -204,11 +209,11 @@ export const guides = [
     title: "崇礼翠云山云瑧金陵酒店附近吃什么？一层虎娃砂锅菜与晚饭指南",
     description:
       "住张家口云瑧金陵翠云山酒店，晚饭可到1层雪具大厅的虎娃砂锅菜。看入口实拍和导航，了解崇礼土法地锅鸡、盐池滩羊和烧烤，出发前可电话确认当天供应。",
-    image: homeShareImage.url,
+    image: directionsImage.url,
     entrancePhoto,
-    imageWidth: 2400,
-    imageHeight: 1350,
-    imageAlt: homeShareImage.alt,
+    imageWidth: directionsImage.width,
+    imageHeight: directionsImage.height,
+    imageAlt: directionsImage.alt,
     imageCaption: "到酒店一层雪具大厅，沿走廊直走，右手边就是虎娃的红招牌。",
     related: ["cuiyunshan-restaurant", "chongli-food-guide", "after-ski-hot-food"],
   },
